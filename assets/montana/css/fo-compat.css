@@ -1,0 +1,106 @@
+/* assets/montana/css/fo-compat.css
+ * Fait le pont entre les vues du module Review (écrites pour le layout du workshop : classes
+ * .container, .alert, .badge, .switch-link... + variables --chrome-*) et le template Montana.
+ * Les vues n'ont donc PAS besoin d'être modifiées.
+ * Tout est limité à .fo-page (le contenu des vues) : l'en-tête et le pied de page Montana ne sont pas touchés. */
+
+/* Police Raleway en local (la version Google Fonts est bloquée par la CSP) */
+@font-face { font-family: 'Raleway'; font-weight: 300; font-style: normal; font-display: swap; src: url(../fonts/raleway-latin-300-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Raleway'; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/raleway-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Raleway'; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/raleway-latin-500-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Raleway'; font-weight: 600; font-style: normal; font-display: swap; src: url(../fonts/raleway-latin-600-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Raleway'; font-weight: 700; font-style: normal; font-display: swap; src: url(../fonts/raleway-latin-700-normal.woff2) format('woff2'); }
+
+:root {
+    --chrome-bg: #f5f5f5;
+    --chrome-bar: #ffffff;
+    --chrome-border: #e2e2e2;
+    --chrome-blue: #009DFF;        /* bleu Montana */
+    --chrome-blue-dark: #007bd0;
+    --chrome-text: #1f1f1f;
+    --chrome-text-light: #6b6b6b;
+    --chrome-red: #d93025;
+    --chrome-green: #188038;
+    --radius: 0px;
+}
+
+/* ---------- Bandeau de titre de page (bradcam Montana, version compacte) ---------- */
+.bradcam_area.fo-banner {
+    background-image: url(../img/bradcam.jpg);
+    padding: 190px 0 80px;
+}
+.bradcam_area.fo-banner h3 { font-size: 44px; color: #fff; }
+@media (max-width: 767px) {
+    .bradcam_area.fo-banner { padding: 130px 0 50px; }
+    .bradcam_area.fo-banner h3 { font-size: 28px; }
+}
+
+/* ---------- Zone de contenu des vues ---------- */
+.fo-page { background: var(--chrome-bg); padding: 60px 15px 80px; min-height: 40vh; color: var(--chrome-text); }
+
+/* La classe .container des vues = "carte blanche" (et non le .container Bootstrap) */
+.fo-page .container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--chrome-border);
+    padding: 36px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .05);
+}
+.fo-page .container.wide { max-width: 960px; }
+@media (max-width: 575px) { .fo-page .container { padding: 22px 18px; } }
+
+/* Éléments de base (faible spécificité : les <style> des vues gardent la priorité) */
+:where(.fo-page) h1 { font-size: 26px; font-weight: 500; margin-top: 0; color: var(--chrome-text); }
+:where(.fo-page) p  { font-size: 15px; line-height: 1.6; font-weight: 400; }
+:where(.fo-page) a  { color: var(--chrome-blue); }
+:where(.fo-page) a:hover { color: var(--chrome-blue-dark); }
+.fo-page b, .fo-page sup, .fo-page sub, .fo-page u, .fo-page del { color: inherit; }   /* Montana colore ces balises en orange */
+
+:where(.fo-page) label { display: block; font-size: 13px; color: var(--chrome-text-light); margin: 14px 0 6px; cursor: default; font-weight: 500; }
+:where(.fo-page) input[type=text],
+:where(.fo-page) input[type=email],
+:where(.fo-page) input[type=password] {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--chrome-border);
+    border-radius: 0; font-size: 14px; outline: none; background: #fff; color: var(--chrome-text);
+}
+:where(.fo-page) input:focus { border-color: var(--chrome-blue); }
+:where(.fo-page) button {
+    margin-top: 22px; width: 100%; padding: 12px; background: var(--chrome-blue); color: #fff;
+    border: none; border-radius: 0; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+}
+:where(.fo-page) button:hover { background: var(--chrome-blue-dark); }
+
+/* Alertes (remplacent .alert Bootstrap) */
+.fo-page .alert { padding: 10px 14px; border-radius: 0; font-size: 13px; margin-bottom: 14px; }
+.fo-page .alert-error   { background: #fce8e6; color: var(--chrome-red);   border: 1px solid #f6c1bc; }
+.fo-page .alert-success { background: #e6f4ea; color: var(--chrome-green); border: 1px solid #b7dfc2; }
+
+.fo-page .switch-link { text-align: center; margin-top: 18px; font-size: 13px; color: var(--chrome-text-light); }
+.fo-page .switch-link a { color: var(--chrome-blue); text-decoration: none; }
+
+/* Badges (les couleurs .badge-hidden / -visible / -mine... sont dans les vues) */
+.fo-page .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600; line-height: 1.5;
+}
+.fo-page .badge-admin { background: #fce8e6; color: var(--chrome-red); }
+.fo-page .badge-user  { background: #e0f3ff; color: var(--chrome-blue-dark); }
+
+/* Tableaux */
+:where(.fo-page) table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+:where(.fo-page) th, :where(.fo-page) td { text-align: left; padding: 10px; border-bottom: 1px solid var(--chrome-border); font-size: 14px; }
+:where(.fo-page) th { color: var(--chrome-text-light); font-weight: 600; }
+@media (max-width: 767px) { .fo-page .container.wide { overflow-x: auto; } }
+
+/* Boutons "texte" des vues (Delete, etc.) : pas de style bouton Montana */
+.fo-page button.link, .fo-page .actions button, .fo-page td button {
+    text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 500;
+}
+
+/* Menu FO : toujours sur une seule ligne (4 entrées : Experiences, My reviews, My reports...) */
+.header-area .main-menu ul { white-space: nowrap; }
+.header-area .main-menu ul li { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1699px) {
+    .header-area .main-menu ul li a { margin-right: 18px !important; padding-left: 0; }
+}
