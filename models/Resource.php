@@ -1,0 +1,73 @@
+<?php
+class Resource extends Model {
+    public function getAll(): array {
+        // available_now = capacite (total_qty) - quantites reservees (statuts actifs) qui couvrent l'instant present.
+        $stmt = $this->db()->prepare(
+            "SELECT r.*,
+                    GREATEST(0, r.total_qty - COALESCE((
+                        SELECT SUM(q.quantity) FROM reservations q
+                        WHERE q.resource_id = r.id AND " . Reservation::activeSql('q.') . "
+                          AND q.start_date <= :now AND q.end_date > :now2
+                    ), 0)) AS available_now
+             FROM resources r ORDER BY r.id DESC"
+        );
+        $now = date('Y-m-d H:i:s');
+        $stmt->execute(['now' => $now, 'now2' => $now]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findById(int $id): ?array {
+        $stmt = $this->db()->prepare("SELECT * FROM resources WHERE id = :id LIMIT 1");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function create(array $data): bool {
+        $stmt = $this->db()->prepare(
+            "INSERT INTO resources (name, description, type, total_qty, price, image_url, status)
+             VALUES (:name, :description, :type, :total_qty, :price, :image_url, :status)"
+        );
+        return $stmt->execute([
+            'name'        => $data['name'],
+            'description' => $data['description'],
+            'type'        => $data['type'],
+            'total_qty'   => (int)$data['total_qty'],
+            'price'       => (float)($data['price'] ?? 0),
+            'image_url'   => $data['image_url'] ?? '',
+            'status'      => $data['status'] ?? 'Disponible'
+        ]);
+    }
+
+    public function update(int $id, array $data): bool {
+        $stmt = $this->db()->prepare(
+            "UPDATE resources
+             SET name = :name, description = :description, type = :type,
+                 total_qty = :total_qty, price = :price, image_url = :image_url, status = :status
+             WHERE id = :id"
+        );
+        return $stmt->execute([
+            'name'        => $data['name'],
+            'description' => $data['description'],
+            'type'        => $data['type'],
+            'total_qty'   => (int)$data['total_qty'],
+            'price'       => (float)($data['price'] ?? 0),
+            'image_url'   => $data['image_url'] ?? '',
+            'status'      => $data['status'] ?? 'Disponible',
+            'id'          => $id,
+        ]);
+    }
+
+    public function delete(int $id): bool {
+        $stmt = $this->db()->prepare("DELETE FROM resources WHERE id = :id");
+        return $stmt->execute(['id' => $id]);
+    }
+
+    public function countAll(): int {
+        return (int)$this->db()->query("SELECT COUNT(*) FROM resources")->fetchColumn();
+    }
+
+    /** Stock total cumule de toutes les ressources. */
+    public function totalStock(): int {
+        return (int)$this->db()->query("SELECT COALESCE(SUM(total_qty), 0) FROM resources")->fetchColumn();
+    }
+}
