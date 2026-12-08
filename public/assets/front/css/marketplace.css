@@ -1,0 +1,21 @@
+/* Compléments Montana pour le module Marketplace */
+.field-error{color:#d9534f;font-size:13px;margin-top:4px;min-height:0}
+.is-invalid-field{border-color:#d9534f !important}
+.flash{padding:14px 20px;margin-bottom:30px;font-size:15px;border:1px solid}
+.flash-success{background:#e8f6ee;color:#1e6b3c;border-color:#b6e2c8}
+.flash-error{background:#fdecea;color:#a12622;border-color:#f5c2be}
+.filter-bar{margin-bottom:50px;text-align:center}
+.filter-bar .pill{display:inline-block;margin:0 6px 10px;padding:8px 22px;border:1px solid #009DFF;color:#009DFF;font-size:14px}
+.filter-bar .pill.active,.filter-bar .pill:hover{background:#009DFF;color:#fff}
+.filter-bar form{display:inline-flex;margin-top:10px}
+.filter-bar input[type=text]{height:42px;border:1px solid #ddd;padding:0 15px;min-width:240px}
+.filter-bar button{height:42px;border:0;background:#009DFF;color:#fff;padding:0 22px;cursor:pointer}
+.badge-etat{display:inline-block;padding:3px 12px;font-size:12px;color:#fff;background:#009DFF;margin-bottom:10px}
+.badge-etat.a_venir{background:#f0ad4e}
+.badge-etat.expiree{background:#999}
+.prix-tag{font-size:26px;color:#009DFF;margin-bottom:20px}
+.detail-list li{padding:6px 0;font-size:16px;color:#4D4D4D}
+.detail-list strong{color:#1F1F1F;display:inline-block;min-width:130px}
+.single_offers h3 a{color:#1F1F1F}
+.single_offers .book_now{display:block}
+.form-contact select.form-control{height:48px}

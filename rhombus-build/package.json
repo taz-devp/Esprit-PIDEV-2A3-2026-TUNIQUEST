@@ -1,0 +1,19 @@
+{
+  "name": "marketplace-backoffice-assets",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Compile le thème Rhombus (Tailwind + Hummingbird) vers public/assets/back/admin.css et admin.js",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {
+    "@hummingbirdui/hummingbird": "^1.4.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "tailwindcss": "^4.3.4",
+    "vite": "^8.3.5"
+  }
+}
