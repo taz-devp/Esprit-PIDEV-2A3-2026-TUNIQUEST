@@ -1,6 +1,6 @@
-# complet1
+# PLANIFICATION IA
 
-Application web de gestion d'événements avec un module de **planification de voyages** (Trip et Préférences). Projet réalisé dans le cadre du module **Projet Technologies Web 2A** (ESPRIT, année universitaire 2026-2027).
+Application web de gestion d'événements avec un module de **planification de voyages** (Trip et Préférences). Projet réalisé dans le cadre du module **Projet Technologies Web 2A3 (ESPRIT, année universitaire 2026-2027).
 
 ## Description
 
@@ -31,7 +31,7 @@ Application web de gestion d'événements avec un module de **planification de v
 
 1. Clonez le repository :
    ```bash
-   git clone https://github.com/utilisateur/complet1.git
+   git clone https://github.com/complet1.git
    cd complet1
    ```
 
@@ -98,8 +98,6 @@ Nous remercions tous ceux qui ont contribué à ce projet !
 Les personnes suivantes ont contribué à ce projet :
 
 - [Utilisateur1](https://github.com/utilisateur1) - Module Planification (Trip et Préférences)
-- [Utilisateur2](https://github.com/utilisateur2) - Gestion des événements et réservations
-- [Utilisateur3](https://github.com/utilisateur3) - Rédaction de la documentation
 
 Si vous souhaitez contribuer, suivez les étapes ci-dessous pour faire un **fork**, créer une nouvelle branche et soumettre une **pull request**.
 
