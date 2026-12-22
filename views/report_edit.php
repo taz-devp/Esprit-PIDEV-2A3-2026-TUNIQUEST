@@ -9,6 +9,7 @@ $errors = $errors ?? [];
 $old = $old ?? [];
 $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 5 - $n);
 $reason = (string) ($old['reason'] ?? $report->getReason());
+$selectedCategory = (string) ($old['category'] ?? $report->getCategory());
 ?>
 <style>
     .container textarea {
@@ -42,6 +43,14 @@ $reason = (string) ($old['reason'] ?? $report->getReason());
     <form method="POST" action="index.php?action=report_edit&amp;report_id=<?= $report->getReportId() ?>"
           data-validate="report" novalidate>
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+
+        <label for="category">Category</label>
+        <select id="category" name="category" required>
+            <option value="">-- Choose a category --</option>
+            <?php foreach (ReviewReportController::CATEGORIES as $value => $label): ?>
+                <option value="<?= $value ?>" <?= $selectedCategory === $value ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+            <?php endforeach; ?>
+        </select>
 
         <label for="reason">Why do you report this review?</label>
         <textarea id="reason" name="reason" maxlength="255" required><?= htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') ?></textarea>

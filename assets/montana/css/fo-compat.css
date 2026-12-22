@@ -98,7 +98,7 @@
     text-transform: none; letter-spacing: normal; font-size: 13px; font-weight: 500;
 }
 
-/* Menu FO : toujours sur une seule ligne (4 entrées : Experiences, My reviews, My reports...) */
+/* Menu FO : toujours sur une seule ligne (Experiences, My reviews, My reports...) */
 .header-area .main-menu ul { white-space: nowrap; }
 .header-area .main-menu ul li { white-space: nowrap; }
 @media (min-width: 992px) and (max-width: 1699px) {

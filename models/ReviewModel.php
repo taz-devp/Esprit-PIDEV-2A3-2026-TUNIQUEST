@@ -17,6 +17,8 @@ class ReviewModel
     private string $commentaire = '';
     private ?string $photo = null;
     private string $status = 'visible';
+    private bool $flagged = false;            // modération automatique (mot interdit détecté)
+    private string $flagReason = '';
     private string $createdAt = '';
 
     // ---------------- Attributs issus des jointures ----------------
@@ -39,6 +41,10 @@ class ReviewModel
     public function getCommentaire(): string { return $this->commentaire; }
     public function getStatus(): string { return $this->status; }
     public function getCreatedAt(): string { return $this->createdAt; }
+    public function isFlagged(): bool { return $this->flagged; }
+    public function getFlagReason(): string { return $this->flagReason; }
+    /** "To check" (Back Office) : détectée automatiquement OU signalée au moins FLAG_THRESHOLD fois. */
+    public function isToCheck(): bool { return $this->flagged || $this->reportCount >= ReviewController::FLAG_THRESHOLD; }
     public function getAuthorUsername(): string { return $this->authorUsername; }
     public function getExperienceLabel(): string { return $this->experienceLabel; }
     public function getReportCount(): int { return $this->reportCount; }
@@ -52,6 +58,8 @@ class ReviewModel
     public function setCommentaire(string $commentaire): void { $this->commentaire = $commentaire; }
     public function setStatus(string $status): void { $this->status = $status; }
     public function setCreatedAt(string $createdAt): void { $this->createdAt = $createdAt; }
+    public function setFlagged(bool $flagged): void { $this->flagged = $flagged; }
+    public function setFlagReason(?string $flagReason): void { $this->flagReason = $flagReason ?? ''; }
     public function setAuthorUsername(string $authorUsername): void { $this->authorUsername = $authorUsername; }
     public function setExperienceLabel(string $experienceLabel): void { $this->experienceLabel = $experienceLabel; }
     public function setReportCount(int $reportCount): void { $this->reportCount = $reportCount; }
@@ -68,6 +76,8 @@ class ReviewModel
         $review->setPhoto($row['photo'] ?? null);
         $review->setStatus((string) ($row['status'] ?? 'visible'));
         $review->setCreatedAt((string) ($row['created_at'] ?? ''));
+        $review->setFlagged(!empty($row['flagged']));
+        $review->setFlagReason($row['flag_reason'] ?? null);
         $review->setAuthorUsername((string) ($row['author_username'] ?? ''));
         $review->setExperienceLabel((string) ($row['experience_label'] ?? ''));
         $review->setReportCount((int) ($row['report_count'] ?? 0));

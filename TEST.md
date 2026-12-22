@@ -17,6 +17,9 @@ session sécurisée, CSP, layouts des Annexes A et B).
 3. phpMyAdmin → base **member7** → onglet **SQL** → coller et exécuter, dans cet ordre :
    1. le contenu de `sql/test_data.sql` (users + admin + 3 expériences)
    2. le contenu de `sql/reviews.sql` (tes 2 tables)
+   3. le contenu de `sql/reviews_add_photo.sql` (colonne photo) **si la table existait déjà**
+   4. le contenu de `sql/reviews_advanced.sql` (colonnes `flagged`, `flag_reason`, `category`) : **une seule fois**
+      (si phpMyAdmin dit « Duplicate column name », c'est déjà fait)
 
 ## 2. Comptes de test
 
@@ -107,6 +110,28 @@ Préparation : `prestataire2` publie une review, `prestataire1` la signale (scé
 | 26 | Filtres All / Pending / Accepted / Rejected | Liste filtrée |
 | 27 | **R5** : 3 signalements non rejetés sur une review (le compte admin peut en faire un) | Page *Reviews* : badge **To check** |
 | 28 | Admin : supprimer une review depuis *Reviews* | La review et ses signalements disparaissent (cascade) |
+
+### Fonctionnalités avancées (recherche, statistiques, modération automatique)
+
+Préparer : avec 2 ou 3 comptes, écrire une dizaine de reviews sur la même expérience (notes différentes, une avec photo).
+
+| # | Test | Résultat attendu |
+|---|---|---|
+| 29 | FO : page *Reviews* d'une expérience avec plus de 5 reviews | 5 reviews par page + liens de pagination `1 2 3 Next »` |
+| 30 | Cliquer une ligne des **barres de répartition** (ex. « 5 ★ ») | Seules les reviews 5 étoiles ; un 2ᵉ clic retire le filtre |
+| 31 | Filtre **Rating**, **Sort by** (Best rated / Lowest rated / Oldest), case **With photo**, puis **Apply** | Liste filtrée / triée ; les filtres restent actifs en changeant de page |
+| 32 | Champ **Search** : un mot du commentaire ou un nom d'auteur | Seules les reviews qui correspondent ; message « No review matches your filters » sinon |
+| 33 | **Sécurité** : taper `' OR 1=1 --` ou `%` dans Search ; modifier à la main `rating=abc`, `sort=xx`, `page=-5` dans l'URL | Aucune erreur, aucun résultat anormal (liste blanche + requêtes préparées) |
+| 34 | **R12** : écrire une review contenant « arnaque » (ou « scam », « merde »...) | Publiée, avec le message « a moderator will check it » |
+| 35 | Admin : *Reviews* → filtre Status = **To check** | La review apparaît avec « To check » et « Auto: Banned word: arnaque » |
+| 36 | Auteur : modifier la review avec un texte propre | Le drapeau disparaît (message normal) ; avec un mot interdit, il revient |
+| 37 | Admin : **Mark as checked** | Le drapeau est retiré (sans CSRF valide : refusé) |
+| 38 | Un mot qui contient seulement un mot interdit (« scampi ») | Pas de drapeau (mots entiers uniquement) |
+| 39 | **R13** : signaler une review sans choisir de catégorie (ou en envoyant une catégorie inventée) | « Please choose a category. » |
+| 40 | Signaler avec une catégorie, puis *My reports* → Edit | La catégorie est affichée et préselectionnée ; modifiable tant que le signalement est *pending* |
+| 41 | Admin : *Review reports* : filtres Status / Category / Search + pagination (10 par page) | Liste filtrée ; colonne Category |
+| 42 | Admin : menu **Statistics** | Cartes (total, moyenne, à vérifier, signalements), reviews par jour (14 jours), répartition des notes, signalements par catégorie, reviews les plus signalées, expériences les mieux notées |
+| 43 | Connecté en `user` : ouvrir `index.php?action=admin_stats` | **403** Access denied |
 
 ## 4. Au moment de l'intégration
 

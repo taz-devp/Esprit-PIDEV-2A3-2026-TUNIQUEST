@@ -26,6 +26,16 @@ class ReviewReportController
     public const STATUSES = ['pending', 'accepted', 'rejected'];
     public const REASON_MIN = 10;
     public const REASON_MAX = 255;
+    public const PER_PAGE_BO = 10;
+
+    /** R13 : catégories autorisées (liste blanche) : valeur stockée => libellé affiché. */
+    public const CATEGORIES = [
+        'spam'      => 'Spam or advertising',
+        'offensive' => 'Offensive or insulting',
+        'fake'      => 'Fake review',
+        'off_topic' => 'Off topic',
+        'other'     => 'Other',
+    ];
 
     public function __construct()
     {
@@ -65,7 +75,7 @@ class ReviewReportController
      * @param string[] $conditions conditions SQL fixes (jamais de données utilisateur : tout passe par $params)
      * @return ReviewReportModel[]
      */
-    private function fetchReports(array $conditions = [], array $params = []): array
+    private function fetchReports(array $conditions = [], array $params = [], ?int $limit = null, int $offset = 0): array
     {
         $sql = 'SELECT rr.*,
                        reporter.username AS reporter_username,
@@ -85,6 +95,9 @@ class ReviewReportController
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
         $sql .= ' ORDER BY rr.created_at DESC, rr.report_id DESC';
+        if ($limit !== null) {
+            $sql .= ' LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset;   // entiers castés : pas de donnée utilisateur
+        }
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
@@ -102,6 +115,85 @@ class ReviewReportController
             return $this->fetchReports(['rr.status = :status'], ['status' => $status]);
         }
         return $this->fetchReports();
+    }
+
+    /**
+     * Nettoie les filtres de l'URL (liste blanche).
+     * @return array{status:string, category:string, q:string}
+     */
+    public static function sanitizeFilters(array $get): array
+    {
+        $status   = is_string($get['status'] ?? null) ? $get['status'] : '';
+        $category = is_string($get['category'] ?? null) ? $get['category'] : '';
+        $q        = is_string($get['q'] ?? null) ? $get['q'] : '';
+        return [
+            'status'   => in_array($status, self::STATUSES, true) ? $status : '',
+            'category' => array_key_exists($category, self::CATEGORIES) ? $category : '',
+            'q'        => mb_substr(trim($q), 0, 60, 'UTF-8'),
+        ];
+    }
+
+    /**
+     * Back Office : signalements filtrés (statut, catégorie, recherche) et paginés.
+     * @return array{0: ReviewReportModel[], 1: int}  [signalements de la page, total après filtres]
+     */
+    public function searchForAdmin(array $filters, int $page): array
+    {
+        $conditions = [];
+        $params = [];
+        if ($filters['status'] !== '') {
+            $conditions[] = 'rr.status = :status';
+            $params['status'] = $filters['status'];
+        }
+        if ($filters['category'] !== '') {
+            $conditions[] = 'rr.category = :category';
+            $params['category'] = $filters['category'];
+        }
+        if ($filters['q'] !== '') {
+            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']) . '%';
+            $conditions[] = "(rr.reason LIKE :q1 ESCAPE '!' OR r.commentaire LIKE :q2 ESCAPE '!'
+                              OR reporter.username LIKE :q3 ESCAPE '!' OR author.username LIKE :q4 ESCAPE '!')";
+            $params['q1'] = $params['q2'] = $params['q3'] = $params['q4'] = $like;
+        }
+
+        $countSql = 'SELECT COUNT(*) FROM review_reports rr
+                     JOIN reviews r      ON r.review_id = rr.review_id
+                     JOIN users reporter ON reporter.id = rr.user_id
+                     JOIN users author   ON author.id = r.user_id';
+        if (!empty($conditions)) {
+            $countSql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+        $stmt = $this->db->prepare($countSql);
+        $stmt->execute($params);
+        $total = (int) $stmt->fetchColumn();
+
+        $perPage = self::PER_PAGE_BO;
+        $page = max(1, min($page, max(1, (int) ceil($total / $perPage))));
+        return [$this->fetchReports($conditions, $params, $perPage, ($page - 1) * $perPage), $total];
+    }
+
+    /**
+     * Back Office : chiffres pour la page de statistiques.
+     * @return array{byStatus:array<string,int>, byCategory:array<string,int>, total:int, processed:int}
+     */
+    public function getStatistics(): array
+    {
+        $byStatus = array_fill_keys(self::STATUSES, 0);
+        foreach ($this->db->query('SELECT status, COUNT(*) AS total FROM review_reports GROUP BY status')->fetchAll() as $row) {
+            $byStatus[$row['status']] = (int) $row['total'];
+        }
+        $byCategory = array_fill_keys(array_keys(self::CATEGORIES), 0);
+        foreach ($this->db->query('SELECT category, COUNT(*) AS total FROM review_reports GROUP BY category')->fetchAll() as $row) {
+            if (isset($byCategory[$row['category']])) {
+                $byCategory[$row['category']] = (int) $row['total'];
+            }
+        }
+        return [
+            'byStatus'   => $byStatus,
+            'byCategory' => $byCategory,
+            'total'      => array_sum($byStatus),
+            'processed'  => $byStatus['accepted'] + $byStatus['rejected'],
+        ];
     }
 
     /**
@@ -132,6 +224,25 @@ class ReviewReportController
         return (int) $stmt->fetchColumn();
     }
 
+    /**
+     * Validation côté serveur du motif (R8) et de la catégorie (R13).
+     * @return array{0: string[], 1: string, 2: string}  [erreurs, motif, catégorie]
+     */
+    private function validateReportInput(array $post): array
+    {
+        $errors = [];
+        $reason = trim((string) ($post['reason'] ?? ''));
+        $length = mb_strlen($reason, 'UTF-8');
+        if ($length < self::REASON_MIN || $length > self::REASON_MAX) {
+            $errors[] = "Reason must be " . self::REASON_MIN . " to " . self::REASON_MAX . " characters.";
+        }
+        $category = is_string($post['category'] ?? null) ? $post['category'] : '';
+        if (!array_key_exists($category, self::CATEGORIES)) {
+            $errors[] = "Please choose a category.";
+        }
+        return [$errors, $reason, $category];
+    }
+
     // ==============================================================
     // CREATE (Front Office)
     // ==============================================================
@@ -160,18 +271,17 @@ class ReviewReportController
             return ["You have already reported this review."];
         }
 
-        $reason = trim((string) ($post['reason'] ?? ''));
-        $length = mb_strlen($reason, 'UTF-8');
-        if ($length < self::REASON_MIN || $length > self::REASON_MAX) {
-            return ["Reason must be " . self::REASON_MIN . " to " . self::REASON_MAX . " characters."];
+        [$errors, $reason, $category] = $this->validateReportInput($post);
+        if (!empty($errors)) {
+            return $errors;
         }
 
         try {
             $insert = $this->db->prepare(
-                'INSERT INTO review_reports (review_id, user_id, reason)
-                 VALUES (:review_id, :user_id, :reason)'
+                'INSERT INTO review_reports (review_id, user_id, reason, category)
+                 VALUES (:review_id, :user_id, :reason, :category)'
             );
-            $insert->execute(['review_id' => $reviewId, 'user_id' => $userId, 'reason' => $reason]);
+            $insert->execute(['review_id' => $reviewId, 'user_id' => $userId, 'reason' => $reason, 'category' => $category]);
         } catch (PDOException $e) {
             return [$e->getCode() === '23000'
                 ? "You have already reported this review."
@@ -214,18 +324,17 @@ class ReviewReportController
             return [$denied];
         }
 
-        $reason = trim((string) ($post['reason'] ?? ''));
-        $length = mb_strlen($reason, 'UTF-8');
-        if ($length < self::REASON_MIN || $length > self::REASON_MAX) {
-            return ["Reason must be " . self::REASON_MIN . " to " . self::REASON_MAX . " characters."];
+        [$errors, $reason, $category] = $this->validateReportInput($post);
+        if (!empty($errors)) {
+            return $errors;
         }
 
         // user_id et status dans le WHERE : protection supplémentaire (même si la vérification ci-dessus passait)
         $stmt = $this->db->prepare(
-            'UPDATE review_reports SET reason = :reason
+            'UPDATE review_reports SET reason = :reason, category = :category
              WHERE report_id = :id AND user_id = :user_id AND status = \'pending\''
         );
-        $stmt->execute(['reason' => $reason, 'id' => $reportId, 'user_id' => $userId]);
+        $stmt->execute(['reason' => $reason, 'category' => $category, 'id' => $reportId, 'user_id' => $userId]);
 
         return [];
     }

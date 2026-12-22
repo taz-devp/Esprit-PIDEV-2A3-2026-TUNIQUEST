@@ -8,7 +8,12 @@
 ob_start();
 $errors = $errors ?? [];
 $flash = $flash ?? null;
-$statusFilter = $statusFilter ?? null;
+$filters = $filters ?? ['status' => '', 'category' => '', 'q' => ''];
+$filteredTotal = $filteredTotal ?? count($reports);
+$page = $page ?? 1;
+$pages = $pages ?? 1;
+$isFiltered = $filters['status'] !== '' || $filters['category'] !== '' || $filters['q'] !== '';
+$keep = array_filter($filters, static fn($v) => $v !== '');
 $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 5 - $n);
 ?>
 <style>
@@ -30,6 +35,15 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
     .btn-reject { background: #e5e7eb; color: #374151; }
     .btn-pending { background: #fef3c7; color: #92400e; }
     .btn-del { background: none; color: var(--red); }
+    .filter-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 16px; font-size: 13px; }
+    .filter-form label { display: block; font-size: 12px; color: var(--text-light); margin-bottom: 3px; }
+    .filter-form input, .filter-form select { padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
+    .filter-form button { padding: 8px 16px; border: none; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; font-size: 13px; }
+    .filter-form a { color: var(--text-light); text-decoration: none; padding-bottom: 8px; }
+    .pager { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; font-size: 13px; }
+    .pager a, .pager span { padding: 5px 11px; border: 1px solid #d1d5db; border-radius: 6px; text-decoration: none; color: var(--accent-dark); background: #fff; }
+    .pager span.current { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+    .badge-cat { background: #e0e7ff; color: var(--accent-dark); }
 </style>
 
 <?php if ($flash): ?>
@@ -44,22 +58,41 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
 <?php endif; ?>
 
 <div class="card">
-    <h2>Review reports</h2>
+    <h2>Review reports (<?= (int) $filteredTotal ?><?= $isFiltered ? ' result' . ($filteredTotal > 1 ? 's' : '') : '' ?>)</h2>
 
-    <div class="filters">
-        <a href="index.php?action=admin_reports" class="<?= $statusFilter === null ? 'on' : '' ?>">All</a>
-        <?php foreach (ReviewReportController::STATUSES as $s): ?>
-            <a href="index.php?action=admin_reports&amp;status=<?= $s ?>" class="<?= $statusFilter === $s ? 'on' : '' ?>">
-                <?= ucfirst($s) ?>
-            </a>
-        <?php endforeach; ?>
-    </div>
+    <form method="GET" action="index.php" class="filter-form">
+        <input type="hidden" name="action" value="admin_reports">
+        <div>
+            <label for="q">Search (reason, comment, users)</label>
+            <input type="text" id="q" name="q" maxlength="60" value="<?= htmlspecialchars($filters['q'], ENT_QUOTES, 'UTF-8') ?>">
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All</option>
+                <?php foreach (ReviewReportController::STATUSES as $s): ?>
+                    <option value="<?= $s ?>" <?= $filters['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div>
+            <label for="category">Category</label>
+            <select id="category" name="category">
+                <option value="">All</option>
+                <?php foreach (ReviewReportController::CATEGORIES as $value => $label): ?>
+                    <option value="<?= $value ?>" <?= $filters['category'] === $value ? 'selected' : '' ?>><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <button type="submit">Filter</button>
+        <?php if ($isFiltered): ?><a href="index.php?action=admin_reports">Reset</a><?php endif; ?>
+    </form>
 
     <table>
         <thead>
             <tr>
                 <th>ID</th><th>Reported review</th><th>Review author</th><th>Reported by</th>
-                <th>Reason</th><th>Status</th><th>Date</th><th>Actions</th>
+                <th>Category</th><th>Reason</th><th>Status</th><th>Date</th><th>Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -76,6 +109,7 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
                 </td>
                 <td><?= htmlspecialchars($report->getReviewAuthor(), ENT_QUOTES, 'UTF-8') ?></td>
                 <td><?= htmlspecialchars($report->getReporterUsername(), ENT_QUOTES, 'UTF-8') ?></td>
+                <td><span class="badge badge-cat"><?= htmlspecialchars(ReviewReportController::CATEGORIES[$report->getCategory()] ?? 'Other', ENT_QUOTES, 'UTF-8') ?></span></td>
                 <td class="quote"><?= htmlspecialchars($report->getReason(), ENT_QUOTES, 'UTF-8') ?></td>
                 <td><span class="badge badge-<?= htmlspecialchars($report->getStatus(), ENT_QUOTES, 'UTF-8') ?>">
                     <?= htmlspecialchars(ucfirst($report->getStatus()), ENT_QUOTES, 'UTF-8') ?></span></td>
@@ -101,10 +135,11 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
             </tr>
         <?php endforeach; ?>
         <?php if (empty($reports)): ?>
-            <tr><td colspan="8">No report.</td></tr>
+            <tr><td colspan="9"><?= $isFiltered ? 'No report matches your filters.' : 'No report.' ?></td></tr>
         <?php endif; ?>
         </tbody>
     </table>
+    <?php $action = 'admin_reports'; $baseParams = $keep; require __DIR__ . '/partials/pagination.php'; ?>
 </div>
 <script src="assets/js/review.js"></script>
 <?php

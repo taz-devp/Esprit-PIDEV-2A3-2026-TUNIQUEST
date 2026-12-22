@@ -43,7 +43,7 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
         <div class="field-hint">You can edit or delete a report while it is still <strong>pending</strong>. Once an administrator has processed it, it can no longer be changed.</div>
         <table>
             <thead>
-                <tr><th>Reported review</th><th>My reason</th><th>Status</th><th>Date</th><th></th></tr>
+                <tr><th>Reported review</th><th>Category</th><th>My reason</th><th>Status</th><th>Date</th><th></th></tr>
             </thead>
             <tbody>
             <?php foreach ($myReports as $report): /** @var ReviewReportModel $report */ ?>
@@ -58,6 +58,7 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
                             <?= htmlspecialchars($report->getReviewCommentaire(), ENT_QUOTES, 'UTF-8') ?>
                         </div>
                     </td>
+                    <td><?= htmlspecialchars(ReviewReportController::CATEGORIES[$report->getCategory()] ?? 'Other', ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($report->getReason(), ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
                         <span class="badge badge-<?= htmlspecialchars($report->getStatus(), ENT_QUOTES, 'UTF-8') ?>">

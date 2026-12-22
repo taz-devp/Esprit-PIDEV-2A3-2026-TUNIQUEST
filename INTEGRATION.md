@@ -19,6 +19,9 @@ Guide d'intégration. Architecture MVC, POO, PDO préparé, validation PHP + JS,
 | `views/partials/photo_field.php` | Champ « Add a photo » (+ aperçu et case « Remove » à l'édition) |
 | `uploads/reviews/` | Photos envoyées (contient un `.htaccess` qui interdit toute exécution de code) |
 | `sql/reviews_add_photo.sql` | Migration : ajoute la colonne `photo` si la table `reviews` existe déjà |
+| `sql/reviews_advanced.sql` | Migration (à exécuter **une fois**) : colonnes `flagged`, `flag_reason` (modération automatique) et `category` (signalements) |
+| `config/content_filter.php` | Liste des mots interdits (`ContentFilter::BANNED_WORDS`), à copier avec le module |
+| `views/admin_stats.php`, `views/partials/pagination.php` | Page Statistics du Back Office et pagination commune |
 | `views/review_report.php` | FO : signaler une review |
 | `views/my_reports.php` | FO : mes signalements (liste JOIN, modifier / supprimer tant qu'ils sont `pending`) |
 | `views/report_edit.php` | FO : modifier le motif de mon signalement |

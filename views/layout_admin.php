@@ -22,6 +22,7 @@ if (!function_exists('rb_icon')) {
         static $paths = [
             'dashboard' => 'M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z',
             'stars'     => 'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L12 15.45 7.77 18l1.12-4.81-3.73-3.23 4.92-.42L12 5l1.92 4.53 4.92.42-3.73 3.23L16.23 18z',
+            'chart'     => 'M5 9.2h3V19H5V9.2zM10.6 5h2.8v14h-2.8V5zm5.6 8H19v6h-2.8v-6z',
             'flag'      => 'M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z',
             'back'      => 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
             'menu'      => 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
@@ -39,6 +40,7 @@ $navItems = [
     // >>> Module Review (Membre 4)
     ['reviews',   'index.php?action=admin_reviews', 'Reviews',        'stars'],
     ['reports',   'index.php?action=admin_reports', 'Review reports', 'flag'],
+    ['stats',     'index.php?action=admin_stats',   'Statistics',     'chart'],
     // <<< Module Review
 ];
 ?>

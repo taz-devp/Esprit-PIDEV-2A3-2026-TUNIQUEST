@@ -11,6 +11,7 @@ class ReviewReportModel
     private int $reviewId = 0;
     private int $userId = 0;
     private string $reason = '';
+    private string $category = 'other';
     private string $status = 'pending';
     private string $createdAt = '';
 
@@ -32,6 +33,7 @@ class ReviewReportModel
     public function getReviewId(): int { return $this->reviewId; }
     public function getUserId(): int { return $this->userId; }
     public function getReason(): string { return $this->reason; }
+    public function getCategory(): string { return $this->category; }
     public function getStatus(): string { return $this->status; }
     public function getCreatedAt(): string { return $this->createdAt; }
     public function getReporterUsername(): string { return $this->reporterUsername; }
@@ -47,6 +49,7 @@ class ReviewReportModel
     public function setReviewId(int $reviewId): void { $this->reviewId = $reviewId; }
     public function setUserId(int $userId): void { $this->userId = $userId; }
     public function setReason(string $reason): void { $this->reason = $reason; }
+    public function setCategory(string $category): void { $this->category = $category; }
     public function setStatus(string $status): void { $this->status = $status; }
     public function setCreatedAt(string $createdAt): void { $this->createdAt = $createdAt; }
     public function setReporterUsername(string $v): void { $this->reporterUsername = $v; }
@@ -65,6 +68,7 @@ class ReviewReportModel
         $report->setReviewId((int) ($row['review_id'] ?? 0));
         $report->setUserId((int) ($row['user_id'] ?? 0));
         $report->setReason((string) ($row['reason'] ?? ''));
+        $report->setCategory((string) ($row['category'] ?? 'other'));
         $report->setStatus((string) ($row['status'] ?? 'pending'));
         $report->setCreatedAt((string) ($row['created_at'] ?? ''));
         $report->setReporterUsername((string) ($row['reporter_username'] ?? ''));

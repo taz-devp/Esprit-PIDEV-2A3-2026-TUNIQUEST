@@ -38,6 +38,9 @@
             if (reason.length < 10 || reason.length > 255) {
                 errors.push('Reason must be 10 to 255 characters.');
             }
+            if (form.elements['category'] && form.elements['category'].value === '') {
+                errors.push('Please choose a category.');
+            }
             return errors;
         }
     };

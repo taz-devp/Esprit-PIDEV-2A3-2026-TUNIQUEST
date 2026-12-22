@@ -107,8 +107,13 @@ switch ($action) {
             echo '404 - Experience not found';
             break;
         }
-        $reviews    = $reviewController->findVisibleByExperience($experienceId);
+        $filters    = ReviewController::sanitizeFilters($_GET);
+        $page       = ReviewController::sanitizePage($_GET['page'] ?? '1');
+        [$reviews, $filteredTotal] = $reviewController->searchVisibleByExperience($experienceId, $filters, $page);
+        $pages      = max(1, (int) ceil($filteredTotal / ReviewController::PER_PAGE_FO));
+        $page       = min($page, $pages);
         $summary    = $reviewController->getRatingSummary($experienceId);
+        $distribution = $reviewController->getRatingDistribution($experienceId);
         $myReview   = $reviewController->findByUserAndExperience($userId, $experienceId);
         $csrfToken  = $reviewController->getCsrfToken();
         require __DIR__ . '/views/reviews.php';
@@ -131,7 +136,10 @@ switch ($action) {
         if ($myReview === null && $_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors = $reviewController->createReview($userId, $experienceId, $_POST, $_FILES);
             if (empty($errors)) {
-                $_SESSION['flash'] = 'Your review has been published.';
+                $created = $reviewController->findByUserAndExperience($userId, $experienceId);
+                $_SESSION['flash'] = ($created !== null && $created->isFlagged())
+                    ? 'Your review has been published. It contains a word that is not allowed, so a moderator will check it.'
+                    : 'Your review has been published.';
                 header('Location: index.php?action=reviews&experience_id=' . $experienceId);
                 exit;
             }
@@ -166,7 +174,10 @@ switch ($action) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors = $reviewController->updateReview($userId, $review->getReviewId(), $_POST, $_FILES);
             if (empty($errors)) {
-                $_SESSION['flash'] = 'Your review has been updated.';
+                $updated = $reviewController->findById($review->getReviewId());
+                $_SESSION['flash'] = ($updated !== null && $updated->isFlagged())
+                    ? 'Your review has been updated. It contains a word that is not allowed, so a moderator will check it.'
+                    : 'Your review has been updated.';
                 header('Location: index.php?action=reviews&experience_id=' . $review->getExperienceId());
                 exit;
             }
@@ -283,7 +294,11 @@ switch ($action) {
         AuthController::requireRole('admin');
         $user           = $authController->findById((int) $_SESSION['user_id']);
         $errors         = [];
-        $allReviews     = $reviewController->findAllForAdmin();
+        $filters        = ReviewController::sanitizeFilters($_GET);
+        $page           = ReviewController::sanitizePage($_GET['page'] ?? '1');
+        [$allReviews, $filteredTotal] = $reviewController->searchForAdmin($filters, $page);
+        $pages          = max(1, (int) ceil($filteredTotal / ReviewController::PER_PAGE_BO));
+        $page           = min($page, $pages);
         $totalReviews   = $reviewController->countReviews();
         $totalHidden    = $reviewController->countHiddenReviews();
         $pendingReports = $reportController->countByStatus('pending');
@@ -292,6 +307,23 @@ switch ($action) {
         break;
 
     // ---------------- ADMIN : suppression d'une review ----------------
+    case 'admin_review_clear_flag':
+        AuthController::requireRole('admin');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $errors = $reviewController->clearFlag((int) ($_POST['review_id'] ?? 0), $_POST);
+            $_SESSION['flash'] = empty($errors) ? 'Review marked as checked.' : implode(' ', $errors);
+        }
+        header('Location: index.php?action=admin_reviews');
+        exit;
+
+    case 'admin_stats':
+        AuthController::requireRole('admin');
+        $user        = $authController->findById((int) $_SESSION['user_id']);
+        $reviewStats = $reviewController->getStatistics(14);
+        $reportStats = $reportController->getStatistics();
+        require __DIR__ . '/views/admin_stats.php';
+        break;
+
     case 'admin_review_delete':
         AuthController::requireRole('admin');
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -306,11 +338,11 @@ switch ($action) {
         AuthController::requireRole('admin');
         $user         = $authController->findById((int) $_SESSION['user_id']);
         $errors       = [];
-        $statusFilter = $_GET['status'] ?? null;
-        if (!in_array($statusFilter, ReviewReportController::STATUSES, true)) {
-            $statusFilter = null;
-        }
-        $reports   = $reportController->findAllForAdmin($statusFilter);
+        $filters      = ReviewReportController::sanitizeFilters($_GET);
+        $page         = ReviewController::sanitizePage($_GET['page'] ?? '1');
+        [$reports, $filteredTotal] = $reportController->searchForAdmin($filters, $page);
+        $pages        = max(1, (int) ceil($filteredTotal / ReviewReportController::PER_PAGE_BO));
+        $page         = min($page, $pages);
         $csrfToken = $reviewController->getCsrfToken();
         require __DIR__ . '/views/admin_reports.php';
         break;
