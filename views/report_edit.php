@@ -66,5 +66,5 @@ $selectedCategory = (string) ($old['category'] ?? $report->getCategory());
 <script src="assets/js/review.js"></script>
 <?php
 $content = ob_get_clean();
-$title = 'Edit report - MyApp';
+$title = 'Edit report - TuniQuest';
 require __DIR__ . '/layout.php';

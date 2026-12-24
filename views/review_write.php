@@ -64,5 +64,5 @@ $currentRating = (int) ($old['rating'] ?? 0);
 <script src="assets/js/review.js"></script>
 <?php
 $content = ob_get_clean();
-$title = 'Write a review - MyApp';
+$title = 'Write a review - TuniQuest';
 require __DIR__ . '/layout.php';

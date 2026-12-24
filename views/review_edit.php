@@ -56,5 +56,5 @@ $currentComment = (string) ($old['commentaire'] ?? $review->getCommentaire());
 <script src="assets/js/review.js"></script>
 <?php
 $content = ob_get_clean();
-$title = 'Edit review - MyApp';
+$title = 'Edit review - TuniQuest';
 require __DIR__ . '/layout.php';

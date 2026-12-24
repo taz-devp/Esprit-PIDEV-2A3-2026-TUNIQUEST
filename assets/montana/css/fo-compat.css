@@ -104,3 +104,10 @@
 @media (min-width: 992px) and (max-width: 1699px) {
     .header-area .main-menu ul li a { margin-right: 18px !important; padding-left: 0; }
 }
+
+/* Logo texte TuniQuest (remplace l'image du template) */
+.header-area .logo-img { text-align: center; }
+.brand-text { color: #fff; font-size: 30px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
+.header-area .logo-img a:hover .brand-text { color: #fff; }
+.header-area .sticky .brand-text, .header-area .sticky .logo-img a:hover .brand-text { color: #009DFF; }
+@media (max-width: 991px) { .brand-text { font-size: 24px; } }

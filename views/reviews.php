@@ -185,5 +185,5 @@ $starLink = static function (int $n) use ($keep): string {
 <script src="assets/js/review.js"></script>
 <?php
 $content = ob_get_clean();
-$title = 'Reviews - MyApp';
+$title = 'Reviews - TuniQuest';
 require __DIR__ . '/layout.php';

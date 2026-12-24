@@ -68,7 +68,7 @@ $navItems = [
                 </button>
                 <a href="index.php?action=admin" class="flex items-center gap-1.5 text-[1.3125rem] leading-none font-bold text-default no-underline">
                     <img src="assets/rhombus/images/Logo.svg" width="24" height="24" alt="">
-                    MyApp Admin
+                    TuniQuest Admin
                 </a>
             </div>
 
@@ -137,7 +137,7 @@ $navItems = [
         </main>
 
         <footer class="mt-auto flex flex-col items-center justify-between gap-2 px-4 pb-6 text-muted sm:flex-row sm:px-6 lg:px-8">
-            <p class="mb-0">MyApp &middot; Back Office</p>
+            <p class="mb-0">TuniQuest &middot; Back Office</p>
             <p class="mb-0">Template: Rhombus by <a href="https://themewagon.com" target="_blank" rel="noopener" class="link link-primary link-hover font-medium">ThemeWagon</a> (MIT)</p>
         </footer>
     </div>

@@ -17,5 +17,5 @@ ob_start();
 </div>
 <?php
 $content = ob_get_clean();
-$title = 'My space - MyApp';
+$title = 'My space - TuniQuest';
 require __DIR__ . '/layout.php';

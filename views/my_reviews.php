@@ -83,5 +83,5 @@ $stars = static fn(int $n): string => str_repeat('★', $n) . str_repeat('☆', 
 <script src="assets/js/review.js"></script>
 <?php
 $content = ob_get_clean();
-$title = 'My reviews - MyApp';
+$title = 'My reviews - TuniQuest';
 require __DIR__ . '/layout.php';

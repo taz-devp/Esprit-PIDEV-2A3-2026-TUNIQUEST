@@ -39,5 +39,5 @@ ob_start();
 </div>
 <?php
 $content = ob_get_clean();
-$title = 'Experiences - MyApp';
+$title = 'Experiences - TuniQuest';
 require __DIR__ . '/layout.php';

@@ -29,5 +29,5 @@ ob_start();
 </div>
 <?php
 $content = ob_get_clean();
-$title = 'Log in - MyApp';
+$title = 'Log in - TuniQuest';
 require __DIR__ . '/layout.php';
