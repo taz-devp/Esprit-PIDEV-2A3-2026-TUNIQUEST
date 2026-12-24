@@ -1,0 +1,77 @@
+/* assets/rhombus/bo-compat.css
+ * Fait le pont entre les vues du module Review (écrites pour le layout du workshop)
+ * et le template Rhombus : mêmes noms de classes / variables CSS, nouveau look.
+ * Les vues n'ont donc PAS besoin d'être modifiées. Chargé après admin.css (non "layered" => prioritaire). */
+
+:root {
+    --red: #b4372f;            /* texte d'erreur / danger (contraste OK sur fond rosé) */
+    --green: #15803d;
+    --text: #202020;
+    --text-light: #6b6b6b;
+    --accent: #775da6;         /* violet Rhombus */
+    --accent-dark: #634c8d;
+    --border: #ececec;
+    --card-bg: #ffffff;
+    --radius: 8px;
+}
+
+.rb-compat { font-size: 14px; color: var(--text); }
+
+/* Cartes + cartes de stats (classes .card / .stats-grid / .stat-card des vues) */
+.rb-compat .card {
+    background: var(--card-bg);
+    border: 0;
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: 0 1px 4px 0 rgb(0 0 0 / .06);
+    overflow-x: auto;
+}
+.rb-compat .card h2 { font-size: 16px; font-weight: 600; margin: 0 0 16px; }
+
+.rb-compat .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+.rb-compat .stat-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    box-shadow: 0 1px 4px 0 rgb(0 0 0 / .06);
+}
+.rb-compat .stat-card .value { font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 6px; }
+.rb-compat .stat-card .label { font-size: 14px; color: var(--text-light); }
+.rb-compat .stat-card .value.accent { color: var(--accent); }
+.rb-compat .stat-card .value.red { color: var(--red); }
+
+/* Tableaux */
+.rb-compat table { width: 100%; border-collapse: collapse; }
+.rb-compat th, .rb-compat td {
+    text-align: left; padding: 12px 10px; font-size: 14px; vertical-align: top;
+    border-bottom: 1px solid var(--border);
+}
+.rb-compat th { color: var(--text-light); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+.rb-compat tbody tr:hover > td { background: #faf9fc; }
+.rb-compat tr:last-child > td { border-bottom: 0; }
+
+/* Badges (les couleurs .badge-hidden / -visible / -flag / -pending... sont dans les vues) */
+.rb-compat .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; line-height: 1.5;
+}
+.rb-compat .badge-admin { background: #feeeed; color: var(--red); }
+.rb-compat .badge-user  { background: #efecf4; color: var(--accent-dark); }
+
+/* Alertes */
+.rb-compat .alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; border: 0; }
+.rb-compat .alert-error   { background: #feeeed; color: var(--red); }
+.rb-compat .alert-success { background: #e7f6ec; color: var(--green); }
+
+/* Filtres de la page "Review reports" : pastille active aux couleurs Rhombus */
+.rb-compat .filters a.on { background: #efecf4; color: var(--accent-dark); }
+.rb-compat .filters a:hover { color: var(--accent-dark); }
+
+/* Boutons d'action des tableaux */
+.rb-compat td button, .rb-compat .btns button { font-family: inherit; }
+.rb-compat td button.danger:hover, .rb-compat .btn-del:hover { text-decoration: underline; }

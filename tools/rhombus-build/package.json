@@ -1,0 +1,17 @@
+{
+  "name": "rhombus-admin-build",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds the Rhombus (Hummingbird + Tailwind) CSS/JS used by views/layout_admin.php into assets/rhombus/",
+  "scripts": { "build": "vite build" },
+  "dependencies": {
+    "@fontsource/inter": "^5.2.0",
+    "@hummingbirdui/hummingbird": "^1.4.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.4",
+    "tailwindcss": "^4.3.4",
+    "vite": "^8.3.5"
+  }
+}
