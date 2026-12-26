@@ -52,7 +52,7 @@ $reservations = $reservations ?? [];
                             <td><?= (int)$r['quantity'] ?></td>
                             <td><span class="badge <?= $badge ?>"><?= e($r['status']) ?></span>
                                 <?php if ($toPay): ?><br><small>à payer avant <?= e(date('H:i:s', strtotime($r['expire_at']))) ?></small><?php endif; ?>
-                                <?php if (!empty($r['paid_at'])): ?><br><small class="text-muted">Payé · <?= e($r['payment_ref'] ?? '') ?></small><?php endif; ?>
+                                <?php if (!empty($r['paid_at'])): ?><br><small class="text-muted">Payé · <?= e($r['payment_ref'] ?? '') ?> · <a href="index.php?page=receipt&amp;id=<?= (int)$r['id'] ?>">Reçu</a></small><?php endif; ?>
                                 <?php if (!empty($r['admin_message'] ?? '')): ?><br><small class="text-muted"><?= e($r['admin_message']) ?></small><?php endif; ?></td>
                             <td>
                                 <?php if ($toPay): ?>

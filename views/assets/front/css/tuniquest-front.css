@@ -79,3 +79,36 @@
 .popup_box .tq-hint.ko { color: #dc3545; }
 
 .badge-info { background: #17a2b8; color: #fff; }
+
+/* Filtre du catalogue */
+.tq-filter label { font-size: 13px; }
+.tq-filter .form-control,
+.tq-filter .nice-select { width: 100%; height: 46px; float: none; }
+.tq-filter .nice-select { line-height: 44px; padding-top: 0; padding-bottom: 0; }
+.tq-filter .tq-check { height: 46px; display: flex; align-items: center; gap: 8px; margin: 0; }
+.tq-filter-btn { width: 100%; height: 46px; border: 0; background: #009dff; color: #fff; cursor: pointer; }
+
+/* Menu du compte (clic sur le nom) */
+.tq-account { position: relative; display: inline-block; margin-right: 18px; }
+.book_room .tq-account .tq-user { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; white-space: nowrap; }
+.tq-avatar { display: inline-block; width: 32px; height: 32px; line-height: 32px; margin-right: 6px; border-radius: 50%; background: #009dff; color: #fff; text-align: center; }
+.tq-account-menu { position: absolute; top: calc(100% + 12px); right: 0; z-index: 1200; width: 250px; padding: 8px 0; background: #fff; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.18); text-align: left; }
+.tq-account-menu[hidden] { display: none; }
+.tq-account-head { padding: 8px 18px 12px; margin-bottom: 6px; border-bottom: 1px solid #eee; color: #1F1F1F; line-height: 1.4; }
+.tq-account-head small { display: block; color: #919191; overflow: hidden; text-overflow: ellipsis; }
+.tq-account-menu a { display: block; padding: 9px 18px; color: #1F1F1F; font-size: 14px; }
+.tq-account-menu a i { width: 22px; color: #009dff; }
+.tq-account-menu a:hover { background: #f3f5f7; color: #1F1F1F; }
+.tq-account-menu a.tq-logout { border-top: 1px solid #eee; margin-top: 6px; }
+.tq-account-menu { max-height: calc(100vh - 110px); overflow-y: auto; }
+
+/* Menu sur une seule ligne avec l'entree Hotels */
+@media (min-width: 992px) and (max-width: 1500px) {
+    .header-area .main-header-area .main-menu ul li { margin: 0 6px; }
+    .header-area .main-header-area .main-menu ul li a { font-size: 13px; }
+}
+@media (min-width: 992px) and (max-width: 1300px) {
+    .header-area .main-header-area .main-menu ul li { margin: 0 3px 0 0; }
+    .header-area .main-header-area .main-menu ul li a { font-size: 12px; }
+    .header-area .main-header-area { padding-left: 8px; padding-right: 8px; }
+}

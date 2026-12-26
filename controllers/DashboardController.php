@@ -1,21 +1,19 @@
 <?php
-/**
- * Tableau de bord du back-office (page "Overview" du template Rhombus).
- * Admin : statistiques de toute la plateforme | Utilisateur : uniquement ses propres reservations.
- */
+
+ 
 class DashboardController extends Controller {
     protected string $page = 'dashboard';
     protected string $title = 'Tableau de bord | TUNIQUEST';
     protected string $mode = 'back';
 
     public function index(): void {
-        // Back-office reserve aux administrateurs : statistiques de toute la plateforme.
+        
         $userId = $this->requireAdmin();
 
         $userModel = new User();
         $me = $this->currentUser();
         $isAdmin = true;
-        $scope = null;   // null = toute la plateforme
+        $scope = null;   
 
         $reservationModel = new Reservation();
         $reservationModel->markExpired();

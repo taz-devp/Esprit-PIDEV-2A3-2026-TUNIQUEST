@@ -46,11 +46,30 @@ $recentActivity = $recentActivity ?? [];
                     <span class="role"><?= e($roleName) ?></span>
                 </span>
             </button>
-            <div class="dropdown-menu">
-                <a class="dropdown-item" href="index.php?page=profile">Profil</a>
-                <a class="dropdown-item" href="index.php?page=security">Sécurité &amp; 2FA</a>
+            <div class="dropdown-menu dropdown-menu-wide">
+                <div class="dropdown-item">
+                    <strong><?= e($fullName) ?></strong>
+                    <small><?= e($authUser['email'] ?? '') ?></small>
+                </div>
                 <hr class="dropdown-divider">
-                <a class="dropdown-item" href="index.php?page=logout">Déconnexion</a>
+                <a class="dropdown-item" href="index.php?page=profile"><?= icon('account-box', 18) ?> Mon profil</a>
+                <a class="dropdown-item" href="index.php?page=my-reservations"><?= icon('event-note', 18) ?> Mes réservations</a>
+                <a class="dropdown-item" href="index.php?page=history"><?= icon('assignment', 18) ?> Historique</a>
+                <a class="dropdown-item" href="index.php?page=security"><?= icon('lock', 18) ?> Sécurité &amp; 2FA</a>
+                <?php if (($authUser['role'] ?? '') === 'admin'): ?>
+                    <hr class="dropdown-divider">
+                    <a class="dropdown-item" href="index.php?page=dashboard"><?= icon('dashboard', 18) ?> Tableau de bord</a>
+                    <a class="dropdown-item" href="index.php?page=reservations"><?= icon('event-note', 18) ?> Gérer les réservations</a>
+                    <a class="dropdown-item" href="index.php?page=resources"><?= icon('view-quilt', 18) ?> Ressources</a>
+                    <a class="dropdown-item" href="index.php?page=admin-hotels"><?= icon('business', 18) ?> Hôtels</a>
+                    <a class="dropdown-item" href="index.php?page=admin-restaurants"><?= icon('favorite', 18) ?> Restaurants</a>
+                    <a class="dropdown-item" href="index.php?page=admin-promos"><?= icon('stars', 18) ?> Codes promo</a>
+                    <a class="dropdown-item" href="index.php?page=payments"><?= icon('monetization-on', 18) ?> Paiements</a>
+                    <a class="dropdown-item" href="index.php?page=admin"><?= icon('account-box', 18) ?> Utilisateurs</a>
+                <?php endif; ?>
+                <hr class="dropdown-divider">
+                <a class="dropdown-item" href="index.php?page=home"><?= icon('send', 18) ?> Retour au site</a>
+                <a class="dropdown-item" href="index.php?page=logout"><?= icon('chevron-right', 18) ?> Déconnexion</a>
             </div>
         </div>
     </div>

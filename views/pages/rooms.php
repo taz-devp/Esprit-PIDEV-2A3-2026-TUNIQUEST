@@ -1,5 +1,5 @@
 <?php
-// Variables : $resources (liste des ressources - voir RoomsController)
+// Variables : $resources (liste filtree), $types, $filters - voir RoomsController
 $resources = $resources ?? [];
 ?>
 <!-- bradcam_area_start -->
@@ -19,6 +19,39 @@ $resources = $resources ?? [];
                 </div>
             </div>
         </div>
+        <form method="get" action="index.php" class="tq-filter">
+            <input type="hidden" name="page" value="rooms">
+            <div class="form-row">
+                <div class="form-group col-lg-3 col-md-6">
+                    <label for="f-q">Recherche</label>
+                    <input class="form-control" id="f-q" type="search" name="q" maxlength="100" placeholder="ex : désert, guide..." value="<?= e($filters['q']) ?>">
+                </div>
+                <div class="form-group col-lg-3 col-md-6">
+                    <label>Type</label>
+                    <select class="form-control" name="type">
+                        <option value="">Tous les types</option>
+                        <?php foreach ($types as $t): ?>
+                            <option value="<?= e($t) ?>" <?= $filters['type'] === $t ? 'selected' : '' ?>><?= e($t) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group col-lg-2 col-md-6">
+                    <label for="f-price">Prix max (TND)</label>
+                    <input class="form-control" id="f-price" type="number" name="max_price" min="0" step="1" value="<?= e($filters['max_price'] === null ? '' : (string)$filters['max_price']) ?>">
+                </div>
+                <div class="form-group col-lg-2 col-md-6">
+                    <label class="d-block">Disponibilité</label>
+                    <label class="tq-check"><input type="checkbox" name="available" value="1" <?= $filters['available'] ? 'checked' : '' ?>> Dispo maintenant</label>
+                </div>
+                <div class="form-group col-lg-2 col-md-12">
+                    <label class="d-block">&nbsp;</label>
+                    <button type="submit" class="tq-filter-btn">Filtrer</button>
+                </div>
+            </div>
+            <p class="small text-muted mb-4">
+                <?= count($resources) ?> résultat(s) · <a href="index.php?page=rooms">Réinitialiser</a>
+            </p>
+        </form>
         <div class="row">
             <?php foreach ($resources as $i => $res): ?>
                 <?php $isFree = ($res['status'] ?? '') === 'Disponible'; ?>
@@ -44,7 +77,7 @@ $resources = $resources ?? [];
                 </div>
             <?php endforeach; ?>
             <?php if (empty($resources)): ?>
-                <div class="col-12 text-center"><p>Aucune ressource n'est disponible pour le moment.</p></div>
+                <div class="col-12 text-center"><p>Aucune ressource ne correspond à votre recherche.</p></div>
             <?php endif; ?>
         </div>
     </div>
