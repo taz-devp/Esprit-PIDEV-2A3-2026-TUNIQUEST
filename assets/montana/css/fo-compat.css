@@ -111,3 +111,13 @@
 .header-area .logo-img a:hover .brand-text { color: #fff; }
 .header-area .sticky .brand-text, .header-area .sticky .logo-img a:hover .brand-text { color: #009DFF; }
 @media (max-width: 991px) { .brand-text { font-size: 24px; } }
+
+/* Logo image TuniQuest (fond transparent) */
+.header-area .logo-img a { display: inline-block; }
+.header-area .logo-img .brand-logo { width: auto; max-width: none; filter: drop-shadow(0 0 2px rgba(255,255,255,.65)); }
+.header-area .logo-img .brand-full { height: 130px; }
+.header-area .logo-img .brand-wide { display: none; height: 58px; }
+.header-area .sticky .logo-img .brand-full { display: none; }
+.header-area .sticky .logo-img .brand-wide { display: inline-block; }
+@media (max-width: 1399px) { .header-area .logo-img .brand-wide { height: 44px; } }
+@media (max-width: 991px) { .header-area .logo-img .brand-full { height: 80px; } .header-area .logo-img .brand-wide { height: 40px; } }

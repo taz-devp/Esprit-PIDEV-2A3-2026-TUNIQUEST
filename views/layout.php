@@ -74,7 +74,7 @@ if ($isAuth) {
                         <div class="col-xl-2 col-lg-2">
                             <div class="logo-img">
                                 <a href="index.php">
-                                    <span class="brand-text">TuniQuest</span>
+                                    <img class="brand-logo brand-full" src="assets/montana/img/tuniquest-logo-light.png" alt="TuniQuest"><img class="brand-logo brand-wide" src="assets/montana/img/tuniquest-logo-wide.png" alt="TuniQuest">
                                 </a>
                             </div>
                         </div>

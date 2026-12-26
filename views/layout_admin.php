@@ -67,8 +67,7 @@ $navItems = [
                     <?= rb_icon('menu') ?>
                 </button>
                 <a href="index.php?action=admin" class="flex items-center gap-1.5 text-[1.3125rem] leading-none font-bold text-default no-underline">
-                    <img src="assets/rhombus/images/Logo.svg" width="24" height="24" alt="">
-                    TuniQuest Admin
+                    <img src="assets/montana/img/tuniquest-logo.png" width="190" height="39" alt="TuniQuest Admin">
                 </a>
             </div>
 
