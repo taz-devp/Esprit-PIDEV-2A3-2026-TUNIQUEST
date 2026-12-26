@@ -17,6 +17,12 @@ $isAdminFront = (($frontUser['role'] ?? 'user') === 'admin');
                                     <ul id="navigation">
                                         <li><a class="<?= isActive('home', $currentPage) ?>" href="index.php?page=home">Accueil</a></li>
                                         <li><a class="<?= isActive('rooms', $currentPage) ?>" href="index.php?page=rooms">Ressources</a></li>
+                                        <li><a class="<?= isActiveAny(['hotels', 'restaurants'], $currentPage) ?>" href="#">Séjour <i class="ti-angle-down"></i></a>
+                                            <ul class="submenu">
+                                                <li><a href="index.php?page=hotels">Hôtels</a></li>
+                                                <li><a href="index.php?page=restaurants">Restaurants</a></li>
+                                            </ul>
+                                        </li>
                                         <li><a class="<?= isActive('about', $currentPage) ?>" href="index.php?page=about">À propos</a></li>
                                         <li><a class="<?= isActiveAny(['blog', 'single-blog'], $currentPage) ?>" href="#">blog <i class="ti-angle-down"></i></a>
                                             <ul class="submenu">
@@ -26,7 +32,7 @@ $isAdminFront = (($frontUser['role'] ?? 'user') === 'admin');
                                         </li>
                                         <li><a class="<?= isActive('elements', $currentPage) ?>" href="index.php?page=elements">elements</a></li>
                                         <li><a class="<?= isActive('contact', $currentPage) ?>" href="index.php?page=contact">Contact</a></li>
-                                        <li><a class="<?= isActiveAny(['login', 'register', 'reset-password', 'my-reservations'], $currentPage) ?>" href="#">compte <i class="ti-angle-down"></i></a>
+                                        <li class="<?= $isLoggedIn ? 'd-lg-none' : '' ?>"><a class="<?= isActiveAny(['login', 'register', 'reset-password', 'my-reservations'], $currentPage) ?>" href="#">compte <i class="ti-angle-down"></i></a>
                                             <ul class="submenu">
                                             <?php if ($isLoggedIn): ?>
                                                 <?php if ($isAdminFront): ?>
@@ -53,7 +59,33 @@ $isAdminFront = (($frontUser['role'] ?? 'user') === 'admin');
                         <div class="col-xl-5 col-lg-4 d-none d-lg-block">
                             <div class="book_room">
                                 <?php if ($isLoggedIn && $frontUser): ?>
-                                    <span class="tq-user"><i class="fa fa-user"></i> <?= e($frontUser['full_name']) ?><?= $isAdminFront ? ' · Admin' : '' ?></span>
+                                    <div class="tq-account">
+                                        <button type="button" class="tq-user" aria-expanded="false" aria-controls="tq-account-menu">
+                                            <span class="tq-avatar"><?= e(initials($frontUser['full_name'])) ?></span>
+                                            <?= e($frontUser['full_name']) ?> <i class="fa fa-angle-down"></i>
+                                        </button>
+                                        <div class="tq-account-menu" id="tq-account-menu" hidden>
+                                            <div class="tq-account-head">
+                                                <strong><?= e($frontUser['full_name']) ?></strong>
+                                                <small><?= e($frontUser['email']) ?></small>
+                                            </div>
+                                            <a href="index.php?page=profile"><i class="fa fa-user"></i> Mon profil</a>
+                                            <a href="index.php?page=my-reservations"><i class="fa fa-calendar"></i> Mes réservations</a>
+                                            <a href="index.php?page=history"><i class="fa fa-history"></i> Historique</a>
+                                            <a href="index.php?page=security"><i class="fa fa-lock"></i> Sécurité &amp; 2FA</a>
+                                            <?php if ($isAdminFront): ?>
+                                                <a href="index.php?page=dashboard"><i class="fa fa-tachometer"></i> Tableau de bord</a>
+                                                <a href="index.php?page=reservations"><i class="fa fa-list"></i> Gérer les réservations</a>
+                                                <a href="index.php?page=resources"><i class="fa fa-th-large"></i> Ressources</a>
+                                                <a href="index.php?page=admin-hotels"><i class="fa fa-bed"></i> Hôtels</a>
+                                                <a href="index.php?page=admin-restaurants"><i class="fa fa-cutlery"></i> Restaurants</a>
+                                                <a href="index.php?page=admin-promos"><i class="fa fa-tag"></i> Codes promo</a>
+                                                <a href="index.php?page=payments"><i class="fa fa-money"></i> Paiements</a>
+                                                <a href="index.php?page=admin"><i class="fa fa-users"></i> Utilisateurs</a>
+                                            <?php endif; ?>
+                                            <a href="index.php?page=logout" class="tq-logout"><i class="fa fa-sign-out"></i> Déconnexion</a>
+                                        </div>
+                                    </div>
                                 <?php endif; ?>
                                 <div class="socail_links">
                                     <ul>
@@ -76,5 +108,26 @@ $isAdminFront = (($frontUser['role'] ?? 'user') === 'admin');
         </div>
     </header>
     <!-- header-end -->
+<?php if ($isLoggedIn): ?>
+<script>
+// Menu du compte : clic sur le nom pour ouvrir, clic ailleurs ou Echap pour fermer.
+(function () {
+    var btn = document.querySelector('.tq-account > button');
+    var menu = document.getElementById('tq-account-menu');
+    if (!btn || !menu) { return; }
+    function set(open) {
+        menu.hidden = !open;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    document.addEventListener('click', function (e) {
+        if (btn.contains(e.target)) { set(menu.hidden); }
+        else if (!menu.contains(e.target)) { set(false); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { set(false); }
+    });
+})();
+</script>
+<?php endif; ?>
 
 <?php require __DIR__ . '/flash.php'; ?>

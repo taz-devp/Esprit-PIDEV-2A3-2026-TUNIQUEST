@@ -1,7 +1,7 @@
 <?php
 class Resource extends Model {
     public function getAll(): array {
-        // available_now = capacite (total_qty) - quantites reservees (statuts actifs) qui couvrent l'instant present.
+        
         $stmt = $this->db()->prepare(
             "SELECT r.*,
                     GREATEST(0, r.total_qty - COALESCE((
@@ -24,8 +24,8 @@ class Resource extends Model {
 
     public function create(array $data): bool {
         $stmt = $this->db()->prepare(
-            "INSERT INTO resources (name, description, type, total_qty, price, image_url, status)
-             VALUES (:name, :description, :type, :total_qty, :price, :image_url, :status)"
+            "INSERT INTO resources (name, description, type, total_qty, price, image_url, status, hotel_id, restaurant_id)
+             VALUES (:name, :description, :type, :total_qty, :price, :image_url, :status, :hotel_id, :restaurant_id)"
         );
         return $stmt->execute([
             'name'        => $data['name'],
@@ -34,7 +34,9 @@ class Resource extends Model {
             'total_qty'   => (int)$data['total_qty'],
             'price'       => (float)($data['price'] ?? 0),
             'image_url'   => $data['image_url'] ?? '',
-            'status'      => $data['status'] ?? 'Disponible'
+            'status'      => $data['status'] ?? 'Disponible',
+            'hotel_id'    => $data['hotel_id'] ?? null,
+            'restaurant_id' => $data['restaurant_id'] ?? null
         ]);
     }
 
@@ -42,7 +44,7 @@ class Resource extends Model {
         $stmt = $this->db()->prepare(
             "UPDATE resources
              SET name = :name, description = :description, type = :type,
-                 total_qty = :total_qty, price = :price, image_url = :image_url, status = :status
+                 total_qty = :total_qty, price = :price, image_url = :image_url, status = :status, hotel_id = :hotel_id, restaurant_id = :restaurant_id
              WHERE id = :id"
         );
         return $stmt->execute([
@@ -53,6 +55,8 @@ class Resource extends Model {
             'price'       => (float)($data['price'] ?? 0),
             'image_url'   => $data['image_url'] ?? '',
             'status'      => $data['status'] ?? 'Disponible',
+            'hotel_id'    => $data['hotel_id'] ?? null,
+            'restaurant_id' => $data['restaurant_id'] ?? null,
             'id'          => $id,
         ]);
     }
@@ -66,7 +70,7 @@ class Resource extends Model {
         return (int)$this->db()->query("SELECT COUNT(*) FROM resources")->fetchColumn();
     }
 
-    /** Stock total cumule de toutes les ressources. */
+    
     public function totalStock(): int {
         return (int)$this->db()->query("SELECT COALESCE(SUM(total_qty), 0) FROM resources")->fetchColumn();
     }

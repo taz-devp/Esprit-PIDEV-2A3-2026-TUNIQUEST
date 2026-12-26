@@ -74,3 +74,18 @@ Validation : PHP côté serveur (contrôleurs + `helpers.php`) **et** JS côté 
 
 ## Paiements (admin)
 Page `payments` (menu Administration > Paiements) et cartes du tableau de bord : total encaissé, encaissé ce mois-ci, nombre de paiements, panier moyen, historique détaillé (jointures réservations + ressources + utilisateurs). Seules les réservations payées et « Confirmée » comptent dans le total.
+
+## Sécurité du paiement
+- Mode `simulation` (par défaut) : cartes de test, contrôle de Luhn, réservation annulée après 5 refus.
+- Mode `konnect` : voir `config/payment.php`. Le client paie sur la page de Konnect ; le serveur vérifie le statut, la commande, la devise et le montant via l'API.
+- Une réservation payée ne peut ni être supprimée ni augmenter en quantité.
+- Un paiement reçu hors délai est marqué « à rembourser » (remboursement manuel).
+- Le rôle admin n'est plus attribué selon l'email. Pour promouvoir un compte : `UPDATE users SET role='admin' WHERE email='...';`
+- En production : HTTPS obligatoire, utilisateur MySQL dédié avec mot de passe (pas `root`).
+- 2FA et mot de passe oublié : les codes ne s'affichent plus à l'écran. En développement ils sont dans le terminal de `php -S` (ou le journal d'erreurs Apache), lignes `[MAIL]`. Voir `config/mail.php`.
+
+## ClicToPay
+Dans `config/payment.local.php` :
+`<?php return ['mode' => 'clictopay', 'ctp_user' => '...', 'ctp_password' => '...', 'app_url' => 'http://localhost:8000/index.php'];`
+Les identifiants de test sont fournis par Monétique Tunisie / votre banque. Pour la production, changer `ctp_url`.
+Limite : si le client paie puis ne revient pas sur le site, vérifier dans le back-office ClicToPay.

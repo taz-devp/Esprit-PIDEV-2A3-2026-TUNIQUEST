@@ -13,7 +13,7 @@
                 <?php endif; ?>
 
                 <?php if (!empty($pending2fa)): ?>
-                    <div class="alert alert-info">Code 2FA (démo local) : <strong><?= e($demoCode) ?></strong></div>
+                    <div class="alert alert-info">Un code à 6 chiffres a été envoyé à votre email (valable 5 minutes).</div>
                     <form class="form-contact" method="post" data-user-form="2fa" data-validate>
                         <div class="form-group">
                             <input class="form-control" type="text" name="code" maxlength="6" data-rules="required|digits:6" placeholder="Code de vérification (6 chiffres)" required>

@@ -20,15 +20,19 @@ class UserController extends Controller
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (isset($_POST['verify_2fa']) && $pending2fa) {
                 $user = $this->userModel->findById((int)$pending2fa);
-                if ($user && trim($_POST['code'] ?? '') === (string)$user['two_fa_code']) {
-                    $user = $this->userModel->syncRoleFromEmail($user);
-                    $this->userModel->setTwoFaCode((int)$user['id'], null);
-                    unset($_SESSION['pending_2fa_user'], $_SESSION['demo_2fa_code']);
+                $otp = $_SESSION['otp'] ?? null;
+                if (!$otp || $otp['expires'] < time() || $otp['tries'] >= 5) {
+                    unset($_SESSION['pending_2fa_user'], $_SESSION['otp']);
+                    $pending2fa = null;
+                    $error = "Code expiré ou trop d'essais : reconnectez-vous.";
+                } elseif ($user && password_verify(trim($_POST['code'] ?? ''), $otp['hash'])) {
+                    unset($_SESSION['pending_2fa_user'], $_SESSION['otp']);
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = (int)$user['id'];
                     $this->userModel->addHistory((int)$user['id'], 'LOGIN_2FA', 'Connexion validée via 2FA');
                     redirect($this->afterLoginPage($user));
                 } else {
+                    $_SESSION['otp']['tries']++;
                     $error = "Code 2FA invalide.";
                 }
             } else {
@@ -42,14 +46,14 @@ class UserController extends Controller
                     $error = "Email ou mot de passe incorrect.";
                 } elseif ((int)$user['is_active'] === 0) {
                     $error = "Ce compte est désactivé.";
-                } elseif ((int)$this->syncRole($user)['two_fa_enabled'] === 1) {
+                } elseif ((int)$user['two_fa_enabled'] === 1) {
                     $code = (string)random_int(100000, 999999);
-                    $this->userModel->setTwoFaCode((int)$user['id'], $code);
+                    session_regenerate_id(true);
                     $_SESSION['pending_2fa_user'] = (int)$user['id'];
-                    $_SESSION['demo_2fa_code'] = $code;
+                    $_SESSION['otp'] = ['hash' => password_hash($code, PASSWORD_DEFAULT), 'expires' => time() + 300, 'tries' => 0];
+                    sendSecretMail($user['email'], 'Votre code de connexion', "Code : $code (valable 5 minutes)");
                     $pending2fa = (int)$user['id'];
                 } else {
-                    $user = $this->syncRole($user);
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = (int)$user['id'];
                     $this->userModel->addHistory((int)$user['id'], 'LOGIN', 'Connexion réussie');
@@ -60,21 +64,10 @@ class UserController extends Controller
 
         $this->render('login', [
             'error' => $error,
-            'pending2fa' => $pending2fa,
-            'demoCode' => $_SESSION['demo_2fa_code'] ?? null
+            'pending2fa' => $pending2fa
         ]);
     }
 
-    /** Regle email -> role (voir User::ADMIN_EMAIL_PREFIX) : promeut le compte en admin si besoin. */
-    private function syncRole(array $user): array
-    {
-        return $this->userModel->syncRoleFromEmail($user);
-    }
-
-    /**
-     * Apres connexion : reprend une reservation commencee sur le front-office ;
-     * sinon l'admin va au back-office et l'utilisateur simple au site public.
-     */
     private function afterLoginPage(array $user): string
     {
         if (!empty($_SESSION['pending_booking'])) {
@@ -148,27 +141,28 @@ class UserController extends Controller
         $this->title = 'Reset Password | YALLA DEV';
         $this->mode = 'front';
         $message = null;
-        $tokenGenerated = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($_POST['email'])) {
-                $tokenGenerated = $this->userModel->createResetToken(trim($_POST['email']));
-                $message = $tokenGenerated
-                    ? "Token généré (simulation email) : {$tokenGenerated}"
-                    : "Si l'email existe, un lien de réinitialisation a été envoyé.";
+                $email = trim($_POST['email']);
+                $token = validEmail($email) ? $this->userModel->createResetToken($email) : null;
+                if ($token) {
+                    sendSecretMail($email, 'Réinitialisation du mot de passe', "Token : $token (valable 30 minutes)");
+                }
+                // Meme message dans les deux cas : on ne revele pas si le compte existe.
+                $message = "Si ce compte existe, un code de réinitialisation a été envoyé par email.";
             } elseif (!empty($_POST['token']) && !empty($_POST['new_password'])) {
                 if (mb_strlen($_POST['new_password']) < 6 || mb_strlen($_POST['new_password']) > 72) {
                     $message = "Le mot de passe doit contenir entre 6 et 72 caractères.";
                 } else {
                     $ok = $this->userModel->resetPasswordByToken(trim($_POST['token']), $_POST['new_password']);
-                    $message = $ok ? "Mot de passe réinitialisé avec succès." : "Token invalide.";
+                    $message = $ok ? "Mot de passe réinitialisé avec succès." : "Token invalide ou expiré.";
                 }
             }
         }
 
         $this->render('reset_password', [
-            'message' => $message,
-            'tokenGenerated' => $tokenGenerated
+            'message' => $message
         ]);
     }
 

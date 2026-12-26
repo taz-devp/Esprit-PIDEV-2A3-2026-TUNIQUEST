@@ -76,6 +76,24 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
                     <input id="res_name" class="form-control" type="text" name="name" maxlength="150" data-rules="required|minlen:2|maxlen:150" value="<?= $v('name') ?>" required>
                 </div>
                 <div class="form-group">
+                    <label class="form-label" for="res_hotel">Hôtel (pour une chambre)</label>
+                    <select id="res_hotel" class="form-control" name="hotel_id">
+                        <option value="0">Aucun</option>
+                        <?php foreach ($hotels as $h): ?>
+                            <option value="<?= (int)$h['id'] ?>" <?= (int)($editing['hotel_id'] ?? 0) === (int)$h['id'] ? 'selected' : '' ?>><?= e($h['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="res_resto">Restaurant (pour une table)</label>
+                    <select id="res_resto" class="form-control" name="restaurant_id">
+                        <option value="0">Aucun</option>
+                        <?php foreach ($restaurants as $t): ?>
+                            <option value="<?= (int)$t['id'] ?>" <?= (int)($editing['restaurant_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label class="form-label" for="res_type">Type</label>
                     <input id="res_type" class="form-control" type="text" name="type" maxlength="100" data-rules="required|minlen:2|maxlen:100" value="<?= $v('type') ?>" placeholder="Guide, Véhicule, Équipement..." required>
                 </div>

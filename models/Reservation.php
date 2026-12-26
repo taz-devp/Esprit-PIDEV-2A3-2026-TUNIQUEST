@@ -3,6 +3,7 @@ class Reservation extends Model {
 
     public const AWAITING_PAYMENT = 'En attente de paiement';   // place bloquee HOLD_MINUTES minutes
     public const HOLD_MINUTES     = 5;
+    public const MAX_PAY_ATTEMPTS = 5;                           // refus de carte avant annulation
     public const PENDING   = 'En attente';                       // payee, en attente de validation admin
     public const CONFIRMED = 'Confirmée';
     public const REJECTED  = 'Refusée';
@@ -64,7 +65,7 @@ class Reservation extends Model {
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    /** Reservation avec sa ressource et son utilisateur (jointures), ou null. */
+   
     public function findWithDetails(int $id): ?array {
         $stmt = $this->db()->prepare(
             "SELECT r.*, res.name AS resource_name, res.type AS resource_type, res.total_qty AS resource_total,
@@ -84,14 +85,7 @@ class Reservation extends Model {
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    // ---------- Disponibilite par creneau ----------
-
-    /**
-     * Quantite deja reservee (statuts actifs) sur le creneau [$start, $end[ pour une ressource.
-     * Deux creneaux se chevauchent si: existant.start < nouveau.end ET existant.end > nouveau.start
-     * (9h-11h et 11h-13h ne se chevauchent pas). Le meme utilisateur n'est PAS exclu: ses reservations
-     * qui se chevauchent sont autorisees, et chacune consomme du stock.
-     */
+   
     public function reservedQty(int $resourceId, string $start, string $end, int $excludeId = 0): int {
         $stmt = $this->db()->prepare(
             "SELECT COALESCE(SUM(quantity), 0) FROM reservations
@@ -102,10 +96,8 @@ class Reservation extends Model {
         return (int)$stmt->fetchColumn();
     }
 
-    /**
-     * Pic de reservations simultanees (actives, non terminees) d'une ressource.
-     * Sert a refuser une baisse de stock / une suppression qui casserait des reservations existantes.
-     */
+ 
+     
     public function peakReserved(int $resourceId): int {
         $stmt = $this->db()->prepare(
             "SELECT start_date, end_date, quantity FROM reservations
@@ -126,13 +118,7 @@ class Reservation extends Model {
         return $peak;
     }
 
-    // ---------- Ecriture ----------
-
-    /**
-     * Cree la reservation seulement s'il reste assez de stock sur le creneau.
-     * Transaction + verrou sur la ressource pour eviter la sur-reservation en cas de requetes simultanees.
-     * Retourne ['ok' => bool, 'available' => int] (available = places libres apres l'operation si ok, avant sinon).
-     */
+    
     public function createIfAvailable(array $data): array {
         $pdo = $this->db();
         $pdo->beginTransaction();
@@ -152,7 +138,7 @@ class Reservation extends Model {
                 return ['ok' => false, 'available' => $available];
             }
 
-            $data['amount'] = round((float)$res['price'] * $qty, 2);   // montant a payer = prix unitaire x quantite
+            $data['amount'] = round((float)$res['price'] * $qty, 2);   
             $this->create($data);
             $newId = (int)$pdo->lastInsertId();
             $pdo->commit();
@@ -174,18 +160,14 @@ class Reservation extends Model {
             'reservation_date' => $data['reservation_date'],
             'start_date'       => $data['start_date'],
             'end_date'         => $data['end_date'],
-            // A la creation : la place est bloquee HOLD_MINUTES minutes le temps de payer.
+           
             'expire_at'        => $data['expire_at'] ?? date('Y-m-d H:i:s', time() + self::HOLD_MINUTES * 60),
             'amount'           => $data['amount'] ?? 0,
             'quantity'         => (int)($data['quantity'] ?? 1)
         ]);
     }
 
-    /**
-     * Passe en 'Expirée' (la quantite est restituee) :
-     *  - 'En attente de paiement' dont les 5 minutes sont ecoulees (paiement non effectue)
-     *  - 'En attente' (payee) que l'admin n'a pas traitee avant le debut du creneau
-     */
+ 
     public function markExpired(): void {
         $stmt = $this->db()->prepare(
             "UPDATE reservations
@@ -199,7 +181,7 @@ class Reservation extends Model {
         $stmt->execute(['now' => self::now()]);
     }
 
-    /** Reservation d'un utilisateur (avec la ressource), ou null. */
+   
     public function findForUser(int $id, int $userId): ?array {
         $stmt = $this->db()->prepare(
             "SELECT r.*, res.name AS resource_name, res.type AS resource_type
@@ -210,10 +192,8 @@ class Reservation extends Model {
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    /**
-     * Paiement reussi : seulement si la reservation est encore 'En attente de paiement' ET dans les 5 minutes.
-     * Elle passe directement 'Confirmée' (pas de validation admin) : la place est a l'utilisateur jusqu'a la fin du creneau.
-     */
+    
+    
     public function markPaid(int $id, int $userId, string $ref): bool {
         $stmt = $this->db()->prepare(
             "UPDATE reservations
@@ -225,7 +205,38 @@ class Reservation extends Model {
         return $stmt->rowCount() > 0;
     }
 
-    /** Admin : accepte une demande en attente (non expiree). Elle reste valable jusqu'a la fin du creneau. */
+   
+    public function findByGatewayRef(string $ref): ?array {
+        $stmt = $this->db()->prepare("SELECT * FROM reservations WHERE gateway_ref = :ref LIMIT 1");
+        $stmt->execute(['ref' => $ref]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function setGatewayPayment(int $id, string $ref, string $url): void {
+        $this->db()->prepare("UPDATE reservations SET gateway_ref = :ref, gateway_url = :url WHERE id = :id")
+             ->execute(['ref' => $ref, 'url' => $url, 'id' => $id]);
+    }
+
+    public function clearGatewayPayment(int $id): void {
+        $this->db()->prepare("UPDATE reservations SET gateway_ref = NULL, gateway_url = NULL WHERE id = :id")->execute(['id' => $id]);
+    }
+
+    /** Argent recu alors que la place est deja liberee : on le trace pour le rembourser. */
+    public function markPaidLate(int $id, string $ref): bool {
+        $stmt = $this->db()->prepare(
+            "UPDATE reservations
+             SET paid_at = :paid, payment_ref = :ref, admin_message = 'Paiement reçu hors délai : à rembourser.'
+             WHERE id = :id AND paid_at IS NULL AND status IN (" . self::releasedSql() . ")"
+        );
+        $stmt->execute(['paid' => self::now(), 'ref' => $ref, 'id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public function addPayAttempt(int $id): int {
+        $this->db()->prepare("UPDATE reservations SET pay_attempts = pay_attempts + 1 WHERE id = :id")->execute(['id' => $id]);
+        return (int)($this->findById($id)['pay_attempts'] ?? 0);
+    }
+
     public function approve(int $id): bool {
         $stmt = $this->db()->prepare(
             "UPDATE reservations SET status = 'Confirmée', expire_at = end_date
@@ -235,7 +246,7 @@ class Reservation extends Model {
         return $stmt->rowCount() > 0;
     }
 
-    /** Admin : refuse une demande en attente avec un motif visible par l'utilisateur. Le stock est restitue. */
+   
     public function reject(int $id, string $message): bool {
         $stmt = $this->db()->prepare(
             "UPDATE reservations SET status = 'Refusée', admin_message = :msg WHERE id = :id AND status = 'En attente'"
@@ -244,14 +255,7 @@ class Reservation extends Model {
         return $stmt->rowCount() > 0;
     }
 
-    // ---------- Smart Check (regles automatiques, sans base de donnees supplementaire) ----------
-
-    /**
-     * REGLE 1 - Collision utilisateur : un meme utilisateur ne peut pas avoir, en meme temps, deux ressources
-     * DIFFERENTES du MEME TYPE (ex: deux guides, deux vehicules, deux hebergements) : il ne peut pas etre a
-     * deux endroits a la fois. Des types differents (tente + quad) restent permis, tout comme la meme
-     * ressource en plus grande quantite (groupe). Retourne la reservation en conflit ou null.
-     */
+   
     public function findUserCollision(int $userId, int $resourceId, string $start, string $end, int $excludeId = 0): ?array {
         $stmt = $this->db()->prepare(
             "SELECT r.id, r.start_date, r.end_date, res.name
@@ -269,10 +273,7 @@ class Reservation extends Model {
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    /**
-     * REGLE 2 - Suggestion : quand il n'y a pas assez de places, cherche (par pas de 30 min, sur 7 jours)
-     * le premier creneau de meme duree ou la quantite demandee est disponible. Retourne [debut, fin] ou null.
-     */
+    
     public function suggestNextSlot(int $resourceId, int $totalQty, string $start, string $end, int $qty): ?array {
         $from = strtotime($start);
         $dur  = strtotime($end) - $from;
@@ -299,12 +300,7 @@ class Reservation extends Model {
         return null;
     }
 
-    /**
-     * Annule une reservation active. Le stock est restitue automatiquement: la disponibilite est calculee
-     * a partir des reservations actives.
-     *  - utilisateur : uniquement les siennes, et seulement avant le debut du creneau
-     *  - admin       : toute reservation active non terminee
-     */
+    
     public function cancel(int $id, int $userId, bool $isAdmin): bool {
         $sql = "UPDATE reservations SET status = 'Annulée'
                 WHERE id = :id AND status IN ('En attente de paiement', 'En attente', 'Confirmée')";
@@ -320,13 +316,9 @@ class Reservation extends Model {
         return $stmt->rowCount() > 0;
     }
 
-    /**
-     * Une reservation est modifiable (dates / quantite) tant qu'elle est active :
-     *  - utilisateur : 'En attente de paiement' (delai non depasse) ou 'Confirmée', avant le debut du creneau
-     *  - admin       : idem, tant que le creneau n'est pas termine
-     */
+    
     public static function isEditable(array $r, bool $isAdmin): bool {
-        $allowed = [self::AWAITING_PAYMENT, self::PENDING, self::CONFIRMED];   // paye = Confirmée automatiquement
+        $allowed = [self::AWAITING_PAYMENT, self::PENDING, self::CONFIRMED];   
         if (!in_array($r['status'], $allowed, true)) {
             return false;
         }
@@ -336,17 +328,16 @@ class Reservation extends Model {
         return $isAdmin ? $r['end_date'] > self::now() : $r['start_date'] > self::now();
     }
 
-    /** Suppression autorisee uniquement pour une reservation terminee ou close (annulee / refusee / expiree). */
+    
     public static function isDeletable(array $r): bool {
+        if (!empty($r['paid_at'])) {
+            return false;   // un paiement doit rester tracable
+        }
         return in_array($r['status'], self::RELEASED, true) || $r['end_date'] <= self::now()
             || ($r['status'] === self::AWAITING_PAYMENT && $r['expire_at'] < self::now());
     }
 
-    /**
-     * Modifie le creneau et la quantite d'une reservation active.
-     * Transaction + verrou : on verifie le stock du nouveau creneau en excluant la reservation elle-meme.
-     * Retourne ['ok' => bool, 'available' => int].
-     */
+    
     public function updateSlot(array $r, array $data): array {
         $pdo = $this->db();
         $pdo->beginTransaction();
@@ -370,16 +361,17 @@ class Reservation extends Model {
             }
 
             $expire = match ($r['status']) {
-                self::AWAITING_PAYMENT => $r['expire_at'],      // le delai de 5 min ne se prolonge pas
+                self::AWAITING_PAYMENT => $r['expire_at'],     
                 self::PENDING          => $data['start_date'],
-                default                => $data['end_date'],    // Confirmée
+                default                => $data['end_date'],    
             };
             $up = $pdo->prepare(
                 "UPDATE reservations SET start_date = :s, end_date = :e, quantity = :q, amount = :a, expire_at = :x WHERE id = :id"
             );
             $up->execute([
                 's' => $data['start_date'], 'e' => $data['end_date'], 'q' => $qty,
-                'a' => round((float)$res['price'] * $qty, 2), 'x' => $expire, 'id' => (int)$r['id'],
+                // deja payee : le montant encaisse ne change pas
+                'a' => !empty($r['paid_at']) ? $r['amount'] : round((float)$res['price'] * $qty * (100 - (int)($r['discount_percent'] ?? 0)) / 100, 2), 'x' => $expire, 'id' => (int)$r['id'],
             ]);
             $pdo->commit();
             return ['ok' => true, 'available' => $available - $qty];
@@ -389,7 +381,7 @@ class Reservation extends Model {
         }
     }
 
-    /** Supprime une reservation close (voir isDeletable). Utilisateur : uniquement les siennes. */
+    
     public function deleteIfAllowed(int $id, int $userId, bool $isAdmin): bool {
         $r = $this->findById($id);
         if (!$r || (!$isAdmin && (int)$r['user_id'] !== $userId) || !self::isDeletable($r)) {
@@ -408,9 +400,13 @@ class Reservation extends Model {
         return $stmt->execute(['id' => $id]);
     }
 
-    // ---------- Paiements (back-office) ----------
+   
+    public function hasPaymentsForResource(int $resourceId): bool {
+        $stmt = $this->db()->prepare("SELECT COUNT(*) FROM reservations WHERE resource_id = :rid AND paid_at IS NOT NULL");
+        $stmt->execute(['rid' => $resourceId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
 
-    /** Totaux encaisses : seules les reservations payees ET 'Confirmée' comptent dans le chiffre d'affaires. */
     public function paymentsSummary(): array {
         $row = $this->db()->query(
             "SELECT COALESCE(SUM(CASE WHEN status = 'Confirmée' THEN amount END), 0) AS total,
@@ -429,7 +425,7 @@ class Reservation extends Model {
         ];
     }
 
-    /** Liste des paiements (jointures reservations + ressources + utilisateurs), du plus recent au plus ancien. */
+    
     public function getPayments(): array {
         return $this->db()->query(
             "SELECT r.id, r.amount, r.quantity, r.status, r.paid_at, r.payment_ref,
@@ -442,10 +438,7 @@ class Reservation extends Model {
         )->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // ---------- Statistiques du dashboard back-office ----------
-    // $userId = null : toute la plateforme (admin) | $userId = X : uniquement les reservations de cet utilisateur
-
-    /** Nombre de reservations par statut. Ex: ['En attente' => 3, 'Annulée' => 1] */
+   
     public function countByStatus(?int $userId = null): array {
         $sql = "SELECT status, COUNT(*) AS total FROM reservations" . ($userId !== null ? " WHERE user_id = :uid" : "") . " GROUP BY status";
         $stmt = $this->db()->prepare($sql);
@@ -457,7 +450,7 @@ class Reservation extends Model {
         return $out;
     }
 
-    /** Reservations par mois sur les $months derniers mois. Ex: ['2026-07' => 4, '2026-08' => 0, ...] */
+   
     public function countByMonth(?int $userId = null, int $months = 6): array {
         $months = max(1, $months);
         $since = date('Y-m-01', strtotime('-' . ($months - 1) . ' months'));
@@ -483,7 +476,7 @@ class Reservation extends Model {
         return $out;
     }
 
-    /** Ressources les plus reservees (tableau "Top" du dashboard). */
+    
     public function topResources(?int $userId = null, int $limit = 5): array {
         $sql = "SELECT res.id, res.name, res.type, res.total_qty,
                        COUNT(r.id) AS reservations, COALESCE(SUM(r.quantity), 0) AS places

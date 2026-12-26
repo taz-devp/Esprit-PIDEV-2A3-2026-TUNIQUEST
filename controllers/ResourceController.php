@@ -25,7 +25,7 @@ class ResourceController extends Controller {
         $this->page = 'resources';
         $this->title = 'Gestion des ressources | TUNIQUEST';
         $this->mode = 'back';
-        $this->render('admin_resources', ['resources' => $resources, 'editing' => $editing]);
+        $this->render('admin_resources', ['resources' => $resources, 'editing' => $editing, 'hotels' => (new Hotel())->getAll(), 'restaurants' => (new Restaurant())->getAll()]);
     }
 
     private function handlePost(int $adminId): void {
@@ -40,6 +40,8 @@ class ResourceController extends Controller {
             $id = (int)($_POST['resource_id'] ?? 0);
             if ($this->reservationModel->peakReserved($id) > 0) {
                 flash('error', "Suppression impossible : cette ressource a des réservations actives. Annulez-les ou passez la ressource en « Indisponible ».");
+            } elseif ($this->reservationModel->hasPaymentsForResource($id)) {
+                flash('error', "Suppression impossible : cette ressource a des paiements enregistrés. Passez-la en « Indisponible ».");
             } else {
                 $this->resourceModel->delete($id);
                 $user->addHistory($adminId, 'RESOURCE_DELETE', "Ressource #$id supprimée");
@@ -123,7 +125,22 @@ class ResourceController extends Controller {
             return ["URL de l'image invalide (http:// ou https://, 255 caractères max).", []];
         }
 
+        $hotelId = (int)($in['hotel_id'] ?? 0);
+        if ($hotelId > 0 && !(new Hotel())->findById($hotelId)) {
+            return ["Hôtel introuvable.", []];
+        }
+
+        $restaurantId = (int)($in['restaurant_id'] ?? 0);
+        if ($restaurantId > 0 && !(new Restaurant())->findById($restaurantId)) {
+            return ["Restaurant introuvable.", []];
+        }
+        if ($restaurantId > 0 && $hotelId > 0) {
+            return ["Choisissez un hôtel OU un restaurant, pas les deux.", []];
+        }
+
         return [null, [
+            'restaurant_id' => $restaurantId ?: null,
+            'hotel_id'    => $hotelId ?: null,
             'name'        => $name,
             'type'        => $type,
             'description' => $desc,

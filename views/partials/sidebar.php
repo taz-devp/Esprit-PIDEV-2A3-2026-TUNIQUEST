@@ -18,6 +18,9 @@ if ($isAdminUser) {
         ['label' => 'Smart Reservation', 'items' => [
             ['page' => 'reservations', 'name' => 'Réservations', 'icon' => 'event-note'],
             ['page' => 'resources',    'name' => 'Ressources',   'icon' => 'business'],
+            ['page' => 'admin-hotels', 'name' => 'Hôtels',       'icon' => 'favorite'],
+            ['page' => 'admin-restaurants', 'name' => 'Restaurants', 'icon' => 'briefcase-check'],
+            ['page' => 'admin-promos', 'name' => 'Codes promo',  'icon' => 'stars'],
         ]],
         ['label' => 'Administration', 'items' => [
             ['page' => 'payments', 'name' => 'Paiements', 'icon' => 'monetization-on'],

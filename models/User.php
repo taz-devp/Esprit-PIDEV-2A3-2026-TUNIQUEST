@@ -2,24 +2,6 @@
 
 class User extends Model
 {
-    /** Tout email qui commence par ce prefixe (ex: admin@..., admin.sami@...) donne le role admin. */
-    public const ADMIN_EMAIL_PREFIX = 'admin';
-
-    public static function isAdminEmail(string $email): bool
-    {
-        return str_starts_with(strtolower(trim($email)), self::ADMIN_EMAIL_PREFIX);
-    }
-
-    /** Aligne le role en base sur la regle de l'email (promeut les comptes existants a la connexion). */
-    public function syncRoleFromEmail(array $user): array
-    {
-        if (self::isAdminEmail((string)$user['email']) && ($user['role'] ?? 'user') !== 'admin') {
-            $this->db()->prepare("UPDATE users SET role = 'admin' WHERE id = :id")->execute(['id' => (int)$user['id']]);
-            $user['role'] = 'admin';
-        }
-        return $user;
-    }
-
     public function findByEmail(string $email): ?array
     {
         $stmt = $this->db()->prepare(
@@ -57,7 +39,7 @@ class User extends Model
             'full_name'     => $fullName,
             'email'         => $email,
             'password_hash' => $hash,
-            'role'          => self::isAdminEmail($email) ? 'admin' : 'user',
+            'role'          => 'user',   // un admin est promu uniquement en base, jamais par son email
         ]);
     }
 
@@ -143,12 +125,13 @@ class User extends Model
         $token = bin2hex(random_bytes(16));
         $stmt = $this->db()->prepare(
             "UPDATE users
-             SET reset_token = :token
+             SET reset_token = :token, reset_expires_at = :expires
              WHERE id = :id"
         );
         $ok = $stmt->execute([
-            'token' => $token,
-            'id'    => (int)$user['id'],
+            'token'   => hash('sha256', $token),   // la base ne contient jamais le token en clair
+            'expires' => date('Y-m-d H:i:s', time() + 1800),
+            'id'      => (int)$user['id'],
         ]);
 
         return $ok ? $token : null;
@@ -163,10 +146,10 @@ class User extends Model
         $stmt = $this->db()->prepare(
             "SELECT id
              FROM users
-             WHERE reset_token = :token
+             WHERE reset_token = :token AND reset_expires_at >= :now
              LIMIT 1"
         );
-        $stmt->execute(['token' => $token]);
+        $stmt->execute(['token' => hash('sha256', $token), 'now' => date('Y-m-d H:i:s')]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$user) {
@@ -177,7 +160,8 @@ class User extends Model
         $update = $this->db()->prepare(
             "UPDATE users
              SET password_hash = :password_hash,
-                 reset_token = NULL
+                 reset_token = NULL,
+                 reset_expires_at = NULL
              WHERE id = :id"
         );
         return $update->execute([

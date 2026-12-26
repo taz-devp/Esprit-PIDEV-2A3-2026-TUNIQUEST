@@ -92,9 +92,11 @@ class ReservationController extends Controller {
 
     /**
      * Page de paiement. La place est bloquee 5 minutes (expire_at) :
-     *  - paiement reussi dans le delai  -> la demande passe 'En attente' (validation admin)
+     *  - paiement reussi dans le delai  -> la reservation passe 'Confirmée'
      *  - delai depasse / annulation     -> la reservation est liberee, la place redevient disponible
-     * Paiement SIMULE (aucune banque reelle, aucune donnee de carte n'est stockee).
+     * Deux modes (config/payment.php) :
+     *  - 'konnect'    : page de paiement hebergee par Konnect, aucune carte ne passe par notre serveur
+     *  - 'simulation' : formulaire de demonstration (cartes de test), aucune donnee de carte stockee
      */
     public function payment(): void {
         $userId = $this->requireAuth();
@@ -106,6 +108,27 @@ class ReservationController extends Controller {
             flash('error', "Réservation introuvable.");
             redirect('my-reservations');
         }
+
+        $gateway = new PaymentGateway();
+
+        // Retour de Konnect : on ne croit jamais l'URL, on demande le statut a l'API.
+        if ($gateway->isHosted() && !empty($r['gateway_ref']) && empty($r['paid_at'])) {
+            $outcome = $this->settleGatewayPayment($gateway, $r);
+            if ($outcome === 'paid') {
+                flash('success', "Paiement accepté (réf {$r['gateway_ref']}). Votre réservation est confirmée.");
+                redirect('my-reservations');
+            }
+            if ($outcome === 'late') {
+                flash('error', "Paiement reçu après le délai : la place n'est plus réservée. Contactez-nous pour le remboursement (réf {$r['gateway_ref']}).");
+                redirect('my-reservations');
+            }
+            if ($outcome === 'failed') {   // lien mort : on permet une nouvelle tentative
+                $this->reservationModel->clearGatewayPayment($id);
+                $r['gateway_ref'] = $r['gateway_url'] = null;
+                flash('error', "Paiement refusé. Vous pouvez réessayer avant la fin du délai.");
+            }
+        }
+
         if ($r['status'] === Reservation::EXPIRED) {
             flash('error', "Le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé : la réservation a été annulée et la place libérée.");
             redirect('rooms');
@@ -123,23 +146,28 @@ class ReservationController extends Controller {
                 $this->reservationModel->cancel($id, $userId, false);
                 flash('success', "Réservation annulée : la place est de nouveau disponible.");
                 redirect('rooms');
-            } else {
-                $error = $this->validateCard($_POST);
-                if (!$error) {
-                    $digits = preg_replace('/\D/', '', $_POST['card_number']);
-                    if ($digits === '4000000000000002') {   // carte de test "refusee"
-                        $error = "Paiement refusé par la banque. Utilisez une autre carte avant la fin du délai.";
-                    } else {
-                        $ref = 'TQ-' . strtoupper(bin2hex(random_bytes(4)));
-                        if ($this->reservationModel->markPaid($id, $userId, $ref)) {
-                            (new User())->addHistory($userId, 'PAYMENT', "Paiement de " . number_format((float)$r['amount'], 2) . " TND accepté (réf $ref) pour la réservation #$id");
-                            flash('success', "Paiement accepté (réf $ref). Votre réservation est confirmée.");
-                            redirect('my-reservations');
-                        }
-                        flash('error', "Le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé : la réservation a été libérée.");
-                        redirect('rooms');
+            } elseif (($_POST['action'] ?? '') === 'apply_promo') {
+                $code = strtoupper(trim((string)($_POST['promo'] ?? '')));
+                $_SESSION['promo_tries'] = ($_SESSION['promo_tries'] ?? 0) + 1;
+                if ($_SESSION['promo_tries'] > 15) {
+                    $error = "Trop d'essais de codes promo.";
+                } else {
+                    $error = (new PromoCode())->apply($code, $id, $userId);
+                    if (!$error) {
+                        flash('success', "Code promo appliqué.");
+                        redirect('payment&id=' . $id);
                     }
                 }
+            } elseif ($gateway->isHosted()) {
+                // Le montant vient TOUJOURS de la base, jamais du formulaire.
+                $error = $this->startGatewayPayment($gateway, $r);
+            } elseif (($_POST['action'] ?? '') === 'change_card') {
+                unset($_SESSION['pay_otp']);
+                redirect('payment&id=' . $id);
+            } elseif (($_POST['action'] ?? '') === 'confirm_code') {
+                $error = $this->confirmPaymentCode($r, $userId);
+            } else {
+                $error = $this->sendPaymentCode($r, $userId);
             }
         }
 
@@ -148,9 +176,177 @@ class ReservationController extends Controller {
         $this->mode = 'front';
         $this->render('payment', [
             'r'           => $r,
+            'userEmail'   => (new User())->findById($userId)['email'] ?? '',
+            'otpDest'    => $this->pendingCode($r) ? $this->maskDestination($_SESSION['pay_otp']['dest']) : null,
             'secondsLeft' => max(0, strtotime($r['expire_at']) - time()),
             'error'       => $error,
+            'useGateway'  => $gateway->isHosted(),
+            'gatewayName' => $gateway->name(),
         ]);
+    }
+
+    /** Front : recu, visible uniquement par le client qui a paye. */
+    public function receipt(): void {
+        $userId = $this->requireAuth();
+        $r = $this->reservationModel->findForUser((int)($_GET['id'] ?? 0), $userId);
+        if (!$r || empty($r['paid_at'])) {
+            flash('error', "Reçu introuvable.");
+            redirect('my-reservations');
+        }
+        $this->page = 'receipt';
+        $this->title = 'Paiement vérifié | TUNIQUEST';
+        $this->mode = 'front';
+        $this->render('receipt', ['r' => $r]);
+    }
+
+    /** Etape 1 : la carte est controlee puis un code a 6 chiffres est envoye au client. */
+    private function sendPaymentCode(array $r, int $userId): ?string {
+        $id = (int)$r['id'];
+        $_POST['card_expiry'] = ($_POST['card_month'] ?? '') . '/' . ($_POST['card_year'] ?? '');
+        if ($error = $this->validateCard($_POST)) {
+            return $error;
+        }
+        $digits = preg_replace('/\D/', '', $_POST['card_number']);
+        // Aucune banque n'est branchee : on refuse toute vraie carte pour ne jamais afficher un faux "paye".
+        if (!in_array($digits, ['4242424242424242', '4000000000000002'], true)) {
+            return "Carte non acceptée : cette application n'est pas reliée à une banque. N'utilisez pas votre vraie carte.";
+        }
+        if ($digits === '4000000000000002') {   // carte de test "refusee"
+            if ($this->reservationModel->addPayAttempt($id) >= Reservation::MAX_PAY_ATTEMPTS) {
+                $this->reservationModel->cancel($id, $userId, false);
+                (new User())->addHistory($userId, 'PAYMENT_BLOCKED', "Trop de paiements refusés pour la réservation #$id");
+                flash('error', "Trop de tentatives refusées : la réservation a été annulée.");
+                redirect('rooms');
+            }
+            return "Paiement refusé par la banque. Utilisez une autre carte avant la fin du délai.";
+        }
+        // Le client choisit ou recevoir le code.
+        $channel = ($_POST['channel'] ?? '') === 'sms' ? 'sms' : 'email';
+        if ($channel === 'sms') {
+            $dest = Sms::normalize((string)($_POST['phone'] ?? ''));
+            if (!$dest) {
+                return "Numéro de téléphone tunisien invalide (8 chiffres).";
+            }
+        } else {
+            $dest = trim((string)($_POST['email'] ?? ''));
+            if (!validEmail($dest)) {
+                return "Adresse email invalide.";
+            }
+        }
+        // limite : evite d'inonder un numero ou une adresse
+        if (($_SESSION['pay_sent'][$id] ?? 0) >= 5 || array_sum($_SESSION['pay_sent'] ?? []) >= 10) {
+            return "Trop de codes envoyés, réessayez plus tard.";
+        }
+        $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $amount = number_format((float)$r['amount'], 3, '.', ' ');
+        $text = "Votre code de vérification est $code pour un paiement de $amount TND. Il expire dans 5 minutes.";
+        $sent = $channel === 'sms' ? Sms::send($dest, "TUNIQUEST : $text") : sendSecretMail($dest, 'TUNIQUEST : code de paiement', $text);
+        if (!$sent) {
+            return "Impossible d'envoyer le code, réessayez.";
+        }
+        $_SESSION['pay_sent'][$id] = ($_SESSION['pay_sent'][$id] ?? 0) + 1;
+        // on garde le code hache et le montant : jamais le numero de carte
+        $_SESSION['pay_otp'] = [
+            'id' => $id, 'hash' => password_hash($code, PASSWORD_DEFAULT), 'amount' => $r['amount'],
+            'channel' => $channel, 'dest' => $dest, 'expires' => time() + 300, 'tries' => 0,
+        ];
+        redirect('payment&id=' . $id);
+    }
+
+    /** Etape 2 : le bon code confirme le paiement. */
+    private function confirmPaymentCode(array $r, int $userId): ?string {
+        $id = (int)$r['id'];
+        if (!$this->pendingCode($r)) {
+            return "Code expiré : saisissez à nouveau votre carte.";
+        }
+        if (!password_verify(trim((string)($_POST['code'] ?? '')), $_SESSION['pay_otp']['hash'])) {
+            if (++$_SESSION['pay_otp']['tries'] >= 5) {
+                unset($_SESSION['pay_otp']);
+                return "Trop d'essais : saisissez à nouveau votre carte.";
+            }
+            return "Code incorrect.";
+        }
+        ['channel' => $channel, 'dest' => $dest] = $_SESSION['pay_otp'];
+        unset($_SESSION['pay_otp']);
+        $ref = 'TQ-' . strtoupper(bin2hex(random_bytes(4)));
+        if (!$this->reservationModel->markPaid($id, $userId, $ref)) {
+            flash('error', "Le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé : la réservation a été libérée.");
+            redirect('rooms');
+        }
+        $amount = number_format((float)$r['amount'], 3, '.', ' ');
+        (new User())->addHistory($userId, 'PAYMENT', "Paiement de $amount TND accepté (réf $ref) pour la réservation #$id");
+        $text = "Votre paiement de $amount TND est vérifié. Réservation #$id ({$r['resource_name']}). Référence : $ref.";
+        $channel === 'sms' ? Sms::send($dest, "TUNIQUEST : $text") : sendSecretMail($dest, "Paiement vérifié $ref", $text);
+        flash('success', "Paiement vérifié (réf $ref). Votre réservation est confirmée.");
+        redirect('receipt&id=' . $id);
+    }
+
+    /** Un code est valable pour CETTE reservation, CE montant, pendant 5 minutes. */
+    private function pendingCode(array $r): bool {
+        $otp = $_SESSION['pay_otp'] ?? null;
+        return $otp && $otp['id'] === (int)$r['id'] && $otp['amount'] === $r['amount'] && $otp['expires'] >= time();
+    }
+
+    private function maskDestination(string $dest): string {
+        if (!str_contains($dest, '@')) {
+            return '+216 ** *** ' . substr($dest, -3);
+        }
+        [$name, $domain] = explode('@', $dest, 2);
+        return mb_substr($name, 0, 2) . '***@' . $domain;
+    }
+
+    /** Webhook Konnect (serveur a serveur) : GET ...&payment_ref=XXX. Le statut est reverifie via l'API. */
+    public function paymentWebhook(): void {
+        $gateway = new PaymentGateway();
+        $ref = (string)($_GET['payment_ref'] ?? '');
+        if (!$gateway->isHosted() || !preg_match('/^[A-Za-z0-9]{8,40}$/', $ref)) {
+            http_response_code(404);
+            return;
+        }
+        $r = $this->reservationModel->findByGatewayRef($ref);
+        if ($r && empty($r['paid_at'])) {
+            $this->settleGatewayPayment($gateway, $r);
+        }
+        http_response_code(200);
+    }
+
+    /** Cree (ou reutilise) la page de paiement Konnect et y redirige. Retourne un message d'erreur sinon. */
+    private function startGatewayPayment(PaymentGateway $gateway, array $r): ?string {
+        if (!empty($r['gateway_url'])) {   // un seul lien de paiement par reservation
+            header('Location: ' . $r['gateway_url'], true, 303);
+            exit;
+        }
+        $minutes = max(1, (int)floor((strtotime($r['expire_at']) - time()) / 60));
+        $payment = $gateway->init($r, $minutes);
+        if (!$payment) {
+            return "Le service de paiement est indisponible, réessayez dans un instant.";
+        }
+        $this->reservationModel->setGatewayPayment((int)$r['id'], $payment['ref'], $payment['url']);
+        header('Location: ' . $payment['url'], true, 303);
+        exit;
+    }
+
+    /** Verifie le paiement aupres de la passerelle. Retourne 'paid', 'late' (hors delai), 'failed' ou 'pending'. */
+    private function settleGatewayPayment(PaymentGateway $gateway, array $r): string {
+        $status = $gateway->status($r);
+        if ($status !== 'paid') {
+            return $status;
+        }
+        $this->reservationModel->markExpired();
+        $id = (int)$r['id'];
+        $userId = (int)$r['user_id'];
+        $ref = $r['gateway_ref'];
+        $amount = number_format((float)$r['amount'], 2) . ' TND';
+
+        if ($this->reservationModel->markPaid($id, $userId, $ref)) {
+            (new User())->addHistory($userId, 'PAYMENT', "Paiement de $amount accepté (réf $ref) pour la réservation #$id");
+            return 'paid';
+        }
+        if ($this->reservationModel->markPaidLate($id, $ref)) {
+            (new User())->addHistory($userId, 'PAYMENT_LATE', "Paiement de $amount reçu hors délai (réf $ref), réservation #$id : à rembourser");
+            return 'late';
+        }
+        return 'pending';   // deja traite (webhook + retour simultanes)
     }
 
     /** Validation du formulaire de carte. Retourne un message d'erreur ou null. */
@@ -163,9 +359,8 @@ class ReservationController extends Controller {
         if (mb_strlen($holder) < 3) {
             return "Nom du titulaire invalide.";
         }
-        // Projet universitaire (paiement simule) : pas de verification Luhn, un numero saisi suffit.
-        if ($number === '') {
-            return "Veuillez saisir un numéro de carte.";
+        if (!luhnValid($number)) {
+            return "Numéro de carte invalide.";
         }
         if (!preg_match('#^(0[1-9]|1[0-2])\s*/\s*(\d{2})$#', $expiry, $mm)) {
             return "Date d'expiration invalide (format MM/AA).";
@@ -493,6 +688,12 @@ class ReservationController extends Controller {
      * Retourne un message d'erreur, ou null si la modification est enregistree.
      */
     private function updateReservation(array $r, array $input, int $actorId): ?string {
+        if ($r['status'] === Reservation::AWAITING_PAYMENT && !empty($r['gateway_ref'])) {
+            return "Un paiement est en cours : terminez-le ou annulez la réservation avant de la modifier.";
+        }
+        if (!empty($r['paid_at']) && (int)($input['quantity'] ?? 0) > (int)$r['quantity']) {
+            return "Réservation déjà payée : pour plus de places, faites une nouvelle réservation.";
+        }
         [$error, $data] = $this->validateBooking([
             'resource_id' => (int)$r['resource_id'],
             'start_date'  => trim($input['start_date'] ?? ''),

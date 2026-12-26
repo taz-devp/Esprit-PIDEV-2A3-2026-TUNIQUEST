@@ -16,12 +16,12 @@
                     <div class="form-group">
                         <input class="form-control" type="email" name="email" placeholder="Votre email" data-rules="required|email" required>
                     </div>
-                    <button type="submit" class="button button-contactForm boxed-btn">Envoyer / Générer Token</button>
+                    <button type="submit" class="button button-contactForm boxed-btn">Envoyer le code</button>
                 </form>
 
                 <form class="form-contact" method="post" data-validate>
                     <div class="form-group">
-                        <input class="form-control" type="text" name="token" placeholder="Token reçu" value="<?= e($tokenGenerated) ?>" data-rules="required|minlen:8" required>
+                        <input class="form-control" type="text" name="token" placeholder="Token reçu" data-rules="required|minlen:8" required>
                     </div>
                     <div class="form-group">
                         <input class="form-control" type="password" name="new_password" minlength="6" placeholder="Nouveau mot de passe" data-rules="required|minlen:6|maxlen:72" required>

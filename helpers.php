@@ -5,7 +5,7 @@ function isActive(string $page, string $currentPage): string
     return $page === $currentPage ? 'active' : '';
 }
 
-/** Comme isActive(), mais pour un menu parent (ex: Blog -> blog, single-blog). */
+
 function isActiveAny(array $pages, string $currentPage): string
 {
     return in_array($currentPage, $pages, true) ? 'active' : '';
@@ -13,7 +13,7 @@ function isActiveAny(array $pages, string $currentPage): string
 
 function redirect(string $page): void
 {
-    // Accepte "page" ou "page&cle=valeur" (ex: payment&id=13) : seul le nom de page est encode.
+   
     $query = '';
     if (($pos = strpos($page, '&')) !== false) {
         $query = substr($page, $pos);
@@ -28,16 +28,13 @@ function e(?string $value): string
     return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
 }
 
-/**
- * URL d'un fichier statique de views/assets/ (relative a index.php, le point d'entree).
- * Ex: asset('front/css/style.css') -> views/assets/front/css/style.css
- */
+
 function asset(string $path): string
 {
     return 'views/assets/' . ltrim($path, '/');
 }
 
-/** Message flash (affiche une seule fois, apres une redirection). $type: success | error | info */
+
 function flash(string $type, string $message): void
 {
     $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
@@ -50,10 +47,7 @@ function pullFlash(): array
     return $messages;
 }
 
-/**
- * Icone SVG inline (jeu Material du template Rhombus : views/partials/icons.php).
- * Ex: icon('dashboard', 20, 'text-muted')
- */
+
 function icon(string $name, int $size = 24, string $class = ''): string
 {
     static $icons = null;
@@ -145,6 +139,13 @@ function luhnValid(string $number): bool
         $sum += $d;
     }
     return $sum % 10 === 0;
+}
+
+
+/* ---------- Envoi des codes secrets (2FA, reinitialisation) ---------- */
+function sendSecretMail(string $to, string $subject, string $body): bool
+{
+    return Mailer::send($to, $subject, $body);   // voir config/mail.php
 }
 
 

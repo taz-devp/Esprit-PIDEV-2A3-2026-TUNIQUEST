@@ -16,19 +16,17 @@ abstract class Model
                 );
                 self::ensureSchema(self::$db);
             } catch (PDOException $e) {
-                die("DB Error: " . $e->getMessage());
+                error_log("DB Error: " . $e->getMessage());
+                die("Erreur de connexion à la base de données.");
             }
         }
         return self::$db;
     }
 
-    /**
-     * Migration automatique (idempotente, une fois par session) : ajoute les colonnes recentes
-     * si la base a ete creee avant elles.
-     */
+ 
     private static function ensureSchema(PDO $pdo): void
     {
-        if (!empty($_SESSION['schema_v3'])) {
+        if (!empty($_SESSION['schema_v7'])) {
             return;
         }
         $has = function (string $table, string $column) use ($pdo): bool {
@@ -49,7 +47,7 @@ abstract class Model
         if (!$has('reservations', 'admin_message')) {
             $pdo->exec("ALTER TABLE reservations ADD COLUMN admin_message VARCHAR(255) NULL");
         }
-        // Paiement
+       
         if (!$has('resources', 'price')) {
             $pdo->exec("ALTER TABLE resources ADD COLUMN price DECIMAL(10,2) NOT NULL DEFAULT 50.00 AFTER total_qty");
         }
@@ -62,6 +60,54 @@ abstract class Model
         if (!$has('reservations', 'payment_ref')) {
             $pdo->exec("ALTER TABLE reservations ADD COLUMN payment_ref VARCHAR(40) NULL");
         }
-        $_SESSION['schema_v3'] = true;
+        if (!$has('reservations', 'gateway_ref')) {
+            $pdo->exec("ALTER TABLE reservations ADD COLUMN gateway_ref VARCHAR(40) NULL, ADD COLUMN gateway_url VARCHAR(255) NULL");
+        }
+        if (!$has('reservations', 'pay_attempts')) {
+            $pdo->exec("ALTER TABLE reservations ADD COLUMN pay_attempts INT NOT NULL DEFAULT 0");
+        }
+        if (!$has('users', 'reset_expires_at')) {
+            $pdo->exec("ALTER TABLE users ADD COLUMN reset_expires_at DATETIME NULL");
+        }
+        $pdo->exec("CREATE TABLE IF NOT EXISTS hotels (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    stars TINYINT NULL,
+    address VARCHAR(255) NOT NULL DEFAULT '',
+    phone VARCHAR(30) NOT NULL DEFAULT '',
+    website VARCHAR(255) NOT NULL DEFAULT '',
+    description TEXT NOT NULL,
+    image_url VARCHAR(255) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$has('resources', 'hotel_id')) {
+            $pdo->exec("ALTER TABLE resources ADD COLUMN hotel_id INT NULL");
+        }
+        $pdo->exec("CREATE TABLE IF NOT EXISTS restaurants (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    cuisine VARCHAR(100) NOT NULL DEFAULT '',
+    address VARCHAR(255) NOT NULL DEFAULT '',
+    phone VARCHAR(30) NOT NULL DEFAULT '',
+    website VARCHAR(255) NOT NULL DEFAULT '',
+    description TEXT NOT NULL,
+    image_url VARCHAR(255) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS promo_codes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(30) NOT NULL UNIQUE,
+    percent TINYINT NOT NULL,
+    expires_on DATE NOT NULL,
+    max_uses INT NOT NULL DEFAULT 100,
+    active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$has('resources', 'restaurant_id')) {
+            $pdo->exec("ALTER TABLE resources ADD COLUMN restaurant_id INT NULL");
+        }
+        if (!$has('reservations', 'promo_code')) {
+            $pdo->exec("ALTER TABLE reservations ADD COLUMN promo_code VARCHAR(30) NULL, ADD COLUMN discount_percent INT NOT NULL DEFAULT 0");
+        }
+        $_SESSION['schema_v7'] = true;
     }
 }

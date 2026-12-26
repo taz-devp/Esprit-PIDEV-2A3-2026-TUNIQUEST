@@ -356,3 +356,4 @@ select.form-control { padding-right: 2rem; }
     .rb-search { display: none; }
     .page-head h2 { font-size: 1.75rem; }
 }
+.rb-topbar .dropdown-menu { max-height: calc(100vh - 80px); overflow-y: auto; }
