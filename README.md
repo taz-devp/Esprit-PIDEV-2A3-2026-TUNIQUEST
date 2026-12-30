@@ -1,77 +1,147 @@
-# Esprit-PIDEV-2A3-2026-TUNIQUEST
+# TuniQuest : module Itinéraires et Préférences
 
-Developed at Esprit School of Engineering – Tunisia.
-PIDEV – 2nd Year Engineering Program, Academic Year 2026–2027.
-Tech: PHP (MVC), MySQL, JavaScript.
+Un site pour choisir un voyage en Tunisie selon ses envies et son budget. Le voyageur répond à 3 questions, obtient un profil, puis consulte des itinéraires jour par jour.
 
----
+Ce dépôt contient ma partie de **TuniQuest**, une plateforme de tourisme réalisée en équipe (Yalla Dev) à Esprit. Il fonctionne seul, sans les modules des autres membres.
 
-## Module 4 – Review & Review_Report (Membre 4)
+## Fonctionnalités
 
-### Description
-Les utilisateurs notent et commentent une expérience (**Review**) et peuvent signaler
-un avis inapproprié (**Review_Report**). L'administrateur modère les avis et les signalements.
+### Site public
+- **Préférences** : quiz en 3 questions (décor, envie, budget), liste des profils, favoris pour les utilisateurs connectés.
+- **Itinéraires** : recherche par titre, région ou étape, filtres par profil et par durée.
+- **Carnet de voyage** : programme jour par jour, budget selon le nombre de voyageurs, dates calculées à partir du départ, export vers un calendrier (`.ics`), impression.
+- **Destinations** : carte, filtres et comparaison de 2 ou 3 destinations.
+- Prix affichés en TND, EUR ou USD.
 
-### Fonctionnalités
-**Front Office (user)**
-- Écrire / modifier / supprimer **mon** avis (note 1–5 par étoiles, commentaire, photo optionnelle)
-- Voir les avis d'une expérience avec la moyenne en étoiles et la **répartition des notes** (barres 5★ → 1★, cliquables)
-- **Recherche, filtres (note, avec photo), tri (récent, ancien, mieux / moins bien noté) et pagination** des avis
-- Signaler un avis avec une **catégorie** (`My reports` : voir / modifier / supprimer mes signalements)
+### Back office (administrateur)
+- Ajout, modification, suppression et recherche des itinéraires et des profils.
+- Gestion des destinations et des points d'intérêt.
+- Statistiques par profil, durée et budget, avec export CSV.
+- Utilisateurs, messages de contact et QR code du site.
 
-**Back Office (admin)**
-- Liste des avis (JOIN reviews + users + expériences) avec recherche, filtres (statut, note) et pagination
-- Liste des signalements (JOIN reports + reviews + users) avec filtres (statut, catégorie, recherche), accepter / rejeter
-- **Modération automatique** : les avis contenant un mot interdit passent en « To check » (bouton *Mark as checked*)
-- **Statistiques** : avis par jour, répartition des notes, signalements par catégorie, avis les plus signalés, expériences les mieux notées
+| Itinéraires | Carnet de voyage |
+|---|---|
+| ![Itinéraires](docs/itineraires.jpg) | ![Carnet](docs/carnet.jpg) |
 
-### Règles de gestion
-| # | Règle |
-|---|-------|
-| R1 | 1 avis par utilisateur et par expérience |
-| R2 | Note entre 1 et 5 |
-| R3 | Commentaire de 10 à 500 caractères |
-| R4 | On ne peut pas signaler son propre avis |
-| R5 | 1 signalement par utilisateur et par avis |
-| R6 | 3 signalements non rejetés ⇒ l'avis passe à « To check » |
-| R7 | Signalement accepté ⇒ l'avis est masqué |
-| R8 | Seul l'auteur modifie son avis |
-| R9 | Motif du signalement de 10 à 255 caractères |
-| R10 | Mon signalement n'est modifiable/supprimable que tant qu'il est « pending » |
-| R11 | Photo optionnelle JPG/PNG/WebP, 2 Mo max, type réel vérifié (`getimagesize`), nom aléatoire |
-| R12 | Un commentaire contenant un mot interdit (liste dans `config/content_filter.php`) est marqué « To check » automatiquement ; le contrôle est refait à chaque modification |
-| R13 | Chaque signalement a une catégorie obligatoire : spam, offensive, fake, off_topic, other (liste blanche côté serveur) |
+| Règle du budget | Statistiques |
+|---|---|
+| ![Budget](docs/budget.jpg) | ![Statistiques](docs/statistiques.jpg) |
 
-### Architecture
-- **MVC / POO** : `models/` (ReviewModel, ReviewReportModel), `controllers/` (toute la logique + SQL), `views/` (affichage seulement)
-- **PDO** avec requêtes préparées (`config/database.php`)
-- **Sécurité (workshop)** : sessions sécurisées, rôles (`requireAuth`, `requireRole('admin')`), jeton CSRF, `htmlspecialchars`, en-têtes de sécurité + CSP (pas de script inline)
-- **Validation** : JavaScript (`assets/js/review.js`) **et** PHP (côté serveur)
-- **Filtres / tri / pagination** : paramètres de l'URL nettoyés par liste blanche, requêtes préparées, `LIKE` échappé, pas de script inline
-- **Templates** : Montana (Front Office, Colorlib, CC BY 3.0) et Rhombus (Back Office)
+## Technologies
 
-### Installation (XAMPP)
-1. Copier le dossier dans `C:\xampp\htdocs\`
-2. phpMyAdmin → base `member7` → onglet SQL → exécuter les fichiers de `sql/` dans cet ordre :
-   `test_data.sql` (utilisateurs + expériences de test), `reviews.sql`,
-   `reviews_add_photo.sql` (seulement si la table existait déjà), puis `reviews_advanced.sql` (une seule fois)
-3. Ouvrir `http://localhost/<dossier>/index.php?action=login`
+PHP 8.1 ou plus (MVC, sans framework), MySQL / MariaDB avec PDO, JavaScript, HTML et CSS. Modèles graphiques : Montana (Colorlib) pour le site, Rhombus (ThemeWagon) pour le back office. Carte : Leaflet et OpenStreetMap.
 
-### Comptes de test
+## Installation avec XAMPP
+
+1. Placer le dossier `tuniquest` dans `C:\xampp\htdocs\tuniquest_voyages\`.
+2. Démarrer **Apache** et **MySQL** dans XAMPP.
+3. Ouvrir <http://localhost/tuniquest_voyages/tuniquest/>.
+
+La base `tuniquest_voyages` se crée au premier lancement. Pour repartir de zéro, importer `database/tuniquest_voyages.sql` dans phpMyAdmin (attention : les données actuelles sont effacées).
+
+Si MySQL a un mot de passe, le modifier dans `core/config.php`.
+
+### Comptes de démonstration
+
 | Rôle | Email | Mot de passe |
-|------|-------|--------------|
-| user | prestataire1@test.tn | `User@1234` |
-| user | touriste3@test.tn | `User@1234` |
-| admin | admin@test.tn | `Admin@1234` |
+|---|---|---|
+| Administrateur | `admin@tuniquest.tn` | `Admin@1234` |
+| Utilisateur | `user@tuniquest.tn` | `User@1234` |
 
-### Tests et intégration
-- Scénarios de test : [TEST.md](TEST.md)
-- Points d'intégration avec les autres modules : [INTEGRATION.md](INTEGRATION.md)
+À changer avant toute mise en ligne.
 
-### Gestion de projet
-- Branche : `module-review_report` – commits réguliers et Pull Request vers `main`
-- Suivi des tâches : GitHub Project Board (carte « Module Review & Review_Report »)
+## Base de données
 
-### Crédits
-Template Front Office : *Montana* by Colorlib (CC BY 3.0).
-Template Back Office : *Rhombus* by ThemeWagon (MIT).
+```mermaid
+erDiagram
+    preference ||--o{ trip : contient
+    preference ||--o{ preference_favorite : recoit
+    users ||--o{ preference_favorite : ajoute
+    destination ||--o{ point_interet : possede
+
+    preference {
+        int id PK
+        string label
+        decimal default_budget
+        text interests
+        string language
+    }
+    trip {
+        int id PK
+        int preference_id FK
+        string title
+        int duration
+        string region
+        text stops
+    }
+    preference_favorite {
+        int user_id PK, FK
+        int preference_id PK, FK
+    }
+    destination {
+        int id PK
+        string nom
+        decimal prix_moyen
+    }
+    point_interet {
+        int id PK
+        int id_destination FK
+        string nom
+        decimal prix_entree
+    }
+```
+
+Autres tables : `user_history`, `login_attempts` et `contact_messages`.
+
+## Règles métier
+
+| Règle | Où |
+|---|---|
+| Coût estimé = durée × 80 TND par personne | `Trip::DAILY_COST` |
+| Le coût ne dépasse pas le budget maximum du profil | `Trip::validate()` et `planner-validation.js` |
+| Durée entre 1 et 30 jours | `Trip::validate()` et `planner-validation.js` |
+| Pas deux itinéraires avec le même titre et la même région | `Trip::exists()` |
+| Pas deux profils avec le même nom | `Preference::exists()` |
+| Supprimer un profil supprime ses itinéraires | clé étrangère `ON DELETE CASCADE` |
+| Une destination qui a des points d'intérêt ne se supprime pas | `AdminDestinationController::delete()` |
+
+## Sécurité
+
+- Requêtes préparées avec PDO et échappement HTML à l'affichage.
+- Formulaires du module contrôlés en JavaScript puis en PHP, avec un jeton CSRF.
+- Back office réservé à l'administrateur.
+- Mots de passe hachés, 8 caractères minimum avec une lettre, un chiffre et un symbole.
+- Connexion bloquée 15 minutes après 5 essais faux ; code par e-mail (2FA) en option.
+
+## Structure
+
+```
+index.php             accueil, contact, comptes, administration
+planner.php           itinéraires et préférences
+destinations.php      destinations et points d'intérêt
+modules/travel/
+  controllers/        PlannerController, AdminPlannerController, AdminPreferenceController...
+  models/             Trip, Preference, Destination, PointInteret
+  views/              front (site) et back (back office)
+controllers/, models/, views/   comptes, contact, tableau de bord, statistiques
+core/                 connexion à la base, session, menus, images
+public/js/planner.js              quiz, filtres, budget, calendrier
+public/js/planner-validation.js   contrôle des formulaires
+database/tuniquest_voyages.sql    tables et contenu de départ
+```
+
+### Pages principales
+
+| Page | Adresse |
+|---|---|
+| Itinéraires | `planner.php` |
+| Préférences et quiz | `planner.php?c=planner&a=preferences` |
+| Gestion des itinéraires | `planner.php?c=admin_planner` |
+| Gestion des préférences | `planner.php?c=admin_preference` |
+| Statistiques | `index.php?page=statistics` |
+
+## Auteur
+
+**AYOUB AROUA**, étudiant à Esprit, équipe Yalla Dev.
+
+Photos : Wikimedia Commons. Les auteurs et les licences sont sur la page `index.php?page=credits`, à conserver.
