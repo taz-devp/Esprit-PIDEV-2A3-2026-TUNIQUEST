@@ -1,0 +1,171 @@
+<?php
+
+function isActive(string $page, string $currentPage): string
+{
+    return $page === $currentPage ? 'active' : '';
+}
+
+
+function isActiveAny(array $pages, string $currentPage): string
+{
+    return in_array($currentPage, $pages, true) ? 'active' : '';
+}
+
+function redirect(string $page): void
+{
+   
+    $query = '';
+    if (($pos = strpos($page, '&')) !== false) {
+        $query = substr($page, $pos);
+        $page  = substr($page, 0, $pos);
+    }
+    header("Location: index.php?page=" . urlencode($page) . $query, true, 303);
+    exit;
+}
+
+function e(?string $value): string
+{
+    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
+}
+
+
+function asset(string $path): string
+{
+    return 'views/assets/' . ltrim($path, '/');
+}
+
+
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+function pullFlash(): array
+{
+    $messages = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $messages;
+}
+
+
+function icon(string $name, int $size = 24, string $class = ''): string
+{
+    static $icons = null;
+    if ($icons === null) {
+        $icons = require __DIR__ . '/views/partials/icons.php';
+    }
+    if (!isset($icons[$name])) {
+        return '';
+    }
+    [$viewBox, $inner] = $icons[$name];
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' . $size . '" height="' . $size . '"'
+        . ' class="' . e($class) . '" fill="currentColor" aria-hidden="true" viewBox="' . $viewBox . '">'
+        . $inner . '</svg>';
+}
+
+/** Initiale (majuscule) d'un nom, pour l'avatar du back-office. */
+function initials(?string $name): string
+{
+    $name = trim((string)$name);
+    return strtoupper(function_exists('mb_substr') ? mb_substr($name, 0, 1) : substr($name, 0, 1)) ?: 'U';
+}
+
+
+/* ---------- Securite : jeton CSRF pour les formulaires POST ---------- */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+}
+
+function csrf_valid(): bool
+{
+    return !empty($_SESSION['csrf']) && hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''));
+}
+
+function fmtDateTime(?string $value): string
+{
+    $t = $value ? strtotime($value) : false;
+    return $t ? date('d/m/Y H:i', $t) : '-';
+}
+
+
+/* ---------- Envoi des codes secrets (2FA, reinitialisation) ---------- */
+function sendSecretMail(string $to, string $subject, string $body): bool
+{
+    return Mailer::send($to, $subject, $body);   // voir config/mail.php
+}
+
+
+/* ---------- Validation serveur (reutilisee par les controleurs) ---------- */
+function validEmail(string $v): bool
+{
+    return mb_strlen($v) <= 150 && filter_var($v, FILTER_VALIDATE_EMAIL) !== false;
+}
+
+function validPersonName(string $v): bool
+{
+    return preg_match('/^[\p{L}][\p{L} .\'-]{1,149}$/u', trim($v)) === 1;
+}
+
+/** Telephone optionnel : vide ou 8 a 15 chiffres (espaces et + initial acceptes). */
+function validPhone(string $v): bool
+{
+    return $v === '' || preg_match('/^\+?[0-9 ]{8,15}$/', $v) === 1;
+}
+
+/**
+ * Regle UNIQUE du mot de passe (inscription, changement, reinitialisation).
+ * Meme regle dans views/assets/js/validation.js (PASSWORD_RULES).
+ * Retourne null si le mot de passe est accepte, sinon le message d'erreur.
+ */
+function passwordError(string $v): ?string
+{
+    if (strlen($v) > 72) {   // limite de bcrypt, en octets
+        return "Le mot de passe est trop long (72 caractères maximum).";
+    }
+    $missing = [];
+    if (mb_strlen($v) < 8)                      { $missing[] = '8 caractères'; }
+    if (!preg_match('/\p{L}/u', $v))            { $missing[] = 'une lettre'; }
+    if (!preg_match('/[0-9]/', $v))             { $missing[] = 'un chiffre'; }
+    if (!preg_match('/[^\p{L}\p{N}\s]/u', $v))  { $missing[] = 'un symbole (ex. : ! @ # ? %)'; }
+    return $missing ? 'Le mot de passe doit contenir au moins : ' . implode(', ', $missing) . '.' : null;
+}
+
+
+/**
+ * Tri d'une liste d'apres ?sort=cle&dir=asc|desc.
+ * $columns : cle acceptee dans l'URL => colonne du tableau (liste blanche). Sans ?sort, l'ordre d'origine est garde.
+ */
+function sortRows(array $rows, array $columns): array {
+    $column = $columns[(string)($_GET['sort'] ?? '')] ?? null;
+    if ($column === null) {
+        return $rows;
+    }
+    $sign = ($_GET['dir'] ?? '') === 'desc' ? -1 : 1;
+    usort($rows, fn(array $a, array $b): int => $sign * strnatcasecmp((string)($a[$column] ?? ''), (string)($b[$column] ?? '')));
+    return $rows;
+}
+
+/** En-tete de colonne cliquable : un 2e clic inverse l'ordre. Les autres parametres de l'URL sont gardes. */
+function sortLink(string $key, string $label): string {
+    $active = ($_GET['sort'] ?? '') === $key;
+    $dir = $active && ($_GET['dir'] ?? '') !== 'desc' ? 'desc' : 'asc';
+    $query = http_build_query(array_merge($_GET, ['sort' => $key, 'dir' => $dir]));
+    $arrow = $active ? (($_GET['dir'] ?? '') === 'desc' ? ' &#9660;' : ' &#9650;') : ' &#8597;';
+    return '<a href="index.php?' . e($query) . '" style="color:inherit;white-space:nowrap;">' . e($label) . $arrow . '</a>';
+}
+
+
+/** Affiche un montant (enregistre en TND) dans la devise choisie. */
+function money($tnd): string
+{
+    return tq_money((float)$tnd);
+}
