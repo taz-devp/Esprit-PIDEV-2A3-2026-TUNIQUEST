@@ -165,3 +165,77 @@ function validPhone(string $v): bool
 {
     return $v === '' || preg_match('/^\+?[0-9 ]{8,15}$/', $v) === 1;
 }
+
+/**
+ * Tri d'une liste d'apres ?sort=cle&dir=asc|desc.
+ * $columns : cle acceptee dans l'URL => colonne du tableau (liste blanche). Sans ?sort, l'ordre d'origine est garde.
+ */
+function sortRows(array $rows, array $columns): array {
+    $column = $columns[(string)($_GET['sort'] ?? '')] ?? null;
+    if ($column === null) {
+        return $rows;
+    }
+    $sign = ($_GET['dir'] ?? '') === 'desc' ? -1 : 1;
+    usort($rows, fn(array $a, array $b): int => $sign * strnatcasecmp((string)($a[$column] ?? ''), (string)($b[$column] ?? '')));
+    return $rows;
+}
+
+/** En-tete de colonne cliquable : un 2e clic inverse l'ordre. Les autres parametres de l'URL sont gardes. */
+function sortLink(string $key, string $label): string {
+    $active = ($_GET['sort'] ?? '') === $key;
+    $dir = $active && ($_GET['dir'] ?? '') !== 'desc' ? 'desc' : 'asc';
+    $query = http_build_query(array_merge($_GET, ['sort' => $key, 'dir' => $dir]));
+    $arrow = $active ? (($_GET['dir'] ?? '') === 'desc' ? ' &#9660;' : ' &#9650;') : ' &#8597;';
+    return '<a href="index.php?' . e($query) . '" style="color:inherit;white-space:nowrap;">' . e($label) . $arrow . '</a>';
+}
+
+/** Lien d'export PDF qui garde le filtre et le tri en cours. */
+function pdfUrl(string $page): string {
+    return 'index.php?' . http_build_query(array_merge($_GET, ['page' => $page]));
+}
+
+
+/** Devise choisie par le visiteur (cookie), limitee a celles de config/currency.php. */
+function currency(): array
+{
+    $all = require __DIR__ . '/config/currency.php';
+    $code = is_string($_COOKIE['currency'] ?? null) && isset($all[$_COOKIE['currency']]) ? $_COOKIE['currency'] : 'TND';
+    return ['code' => $code] + $all[$code];
+}
+
+/** Affiche un montant (enregistre en TND) dans la devise choisie. Le paiement reste en TND. */
+function money(float $tnd): string
+{
+    $c = currency();
+    return number_format($tnd / $c['rate'], 2, '.', ' ') . ' ' . $c['label'];
+}
+
+
+/** Photo choisie sur le PC : verifiee puis copiee dans uploads/. Retourne [erreur|null, chemin|'']. */
+function uploadedImage(string $field = 'image_file'): array
+{
+    $f = $_FILES[$field] ?? null;
+    if (!$f || !is_int($f['error']) || $f['error'] === UPLOAD_ERR_NO_FILE) {
+        return [null, ''];
+    }
+    if ($f['error'] !== UPLOAD_ERR_OK || $f['size'] > 2 * 1024 * 1024) {
+        return ["Photo trop lourde ou envoi échoué (2 Mo maximum).", ''];
+    }
+    // Le type est lu dans le contenu du fichier, jamais dans le nom envoye par le navigateur.
+    $info = @getimagesize($f['tmp_name']);
+    $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2] ?? 0] ?? null;
+    if ($ext === null) {
+        return ["Le fichier doit être une photo JPG, PNG ou WEBP.", ''];
+    }
+    $path = 'uploads/' . bin2hex(random_bytes(12)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], __DIR__ . '/' . $path)) {
+        return ["Impossible d'enregistrer la photo (dossier uploads).", ''];
+    }
+    return [null, $path];
+}
+
+/** Vrai pour un chemin produit par uploadedImage(). */
+function isUploadedPath(string $v): bool
+{
+    return (bool)preg_match('#^uploads/[a-f0-9]{24}\.(jpg|png|webp)$#', $v);
+}

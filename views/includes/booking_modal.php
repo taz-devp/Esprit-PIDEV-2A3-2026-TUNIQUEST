@@ -1,40 +1,27 @@
 <?php
 // Modal "Réserver" (Magnific Popup) - commun a toutes les pages du front-office.
 // $bookingResources est fourni par Controller::render(). On ne propose que les ressources disponibles.
-$bookable = array_filter($bookingResources ?? [], fn($r) => ($r['status'] ?? '') === 'Disponible');
+$bookable = array_filter($bookingResources ?? [], fn($r) => ($r['status'] ?? '') === 'Disponible' && (int)$r['available_now'] > 0);
 ?>
     <!-- booking popup start -->
-    <div id="test-form" class="white-popup-block mfp-hide">
+    <div id="test-form" class="white-popup-block tqp-popup mfp-hide">
         <div class="popup_box">
             <div class="popup_inner">
-                <h3>Réserver une ressource</h3>
-                <form action="index.php?page=book" method="post" id="bookingForm" data-validate>
+                <h3>Composez votre réservation</h3>
+                <form action="index.php?page=book" method="post" id="bookingForm" data-planner data-rate="<?= (float)currency()['rate'] ?>" data-label="<?= e(currency()['label']) ?>" novalidate>
                     <?= csrf_field() ?>
-                    <div class="row">
-                        <div class="col-xl-6">
-                            <label class="tq-label" for="bk-start">Début</label>
-                            <input type="datetime-local" id="bk-start" name="start_date" data-rules="required|future">
-                        </div>
-                        <div class="col-xl-6">
-                            <label class="tq-label" for="bk-end">Fin</label>
-                            <input type="datetime-local" id="bk-end" name="end_date" data-rules="required|slot:#bk-start">
-                        </div>
-                        <div class="col-xl-8">
-                            <select class="form-select wide" id="default-select" name="resource_id">
-                                <option value="" data-display="Ressource">Ressource</option>
-                                <?php foreach ($bookable as $r): ?>
-                                    <option value="<?= (int)$r['id'] ?>"><?= e($r['name']) ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                        </div>
-                        <div class="col-xl-4">
-                            <input type="number" id="booking-quantity" name="quantity" min="1" value="1" placeholder="Quantité" data-rules="required|int|min:1">
-                        </div>
-                        <div class="col-xl-12">
-                            <div id="bk-hint" class="tq-hint" aria-live="polite"></div>
-                            <button type="submit" class="boxed-btn3">Réserver</button>
-                        </div>
+                    <div class="tqp-resource">
+                        <select class="form-select wide" id="default-select" name="resource_id">
+                            <option value="" data-display="Que voulez-vous réserver ?">Que voulez-vous réserver ?</option>
+                            <?php foreach ($bookable as $r): ?>
+                                <option value="<?= (int)$r['id'] ?>" data-price="<?= (float)($r['price'] ?? 0) ?>" data-total="<?= (int)$r['available_now'] ?>"><?= e($r['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
+                    <div class="tqp">
+                        <?php $plStart = ''; $plEnd = ''; $plQty = 1; require __DIR__ . '/planner.php'; ?>
+                    </div>
+                    <button type="submit" class="tqp-submit">Réserver ce créneau</button>
                 </form>
             </div>
         </div>

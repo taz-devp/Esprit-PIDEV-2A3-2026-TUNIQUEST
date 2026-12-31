@@ -8,6 +8,11 @@ class ReservationController extends Controller {
     private Reservation $reservationModel;
     private Resource $resourceModel;
 
+    // Colonnes triables (cle dans l'URL => colonne SQL)
+    private const SORT_MINE = ['id' => 'id', 'resource' => 'resource_name', 'start' => 'start_date', 'qty' => 'quantity', 'status' => 'status'];
+    private const SORT_ADMIN = self::SORT_MINE + ['user' => 'user_name'];
+    private const SORT_PAYMENTS = ['date' => 'paid_at', 'client' => 'user_name', 'resource' => 'resource_name', 'qty' => 'quantity', 'amount' => 'amount', 'status' => 'status'];
+
     public function __construct() {
         $this->reservationModel = new Reservation();
         $this->resourceModel = new Resource();
@@ -87,7 +92,7 @@ class ReservationController extends Controller {
         $this->page = 'my-reservations';
         $this->title = 'Mes réservations | TUNIQUEST';
         $this->mode = 'front';
-        $this->render('my_reservations', ['reservations' => $this->reservationModel->getByUser($userId)]);
+        $this->render('my_reservations', ['reservations' => sortRows($this->reservationModel->getByUser($userId), self::SORT_MINE)]);
     }
 
     /**
@@ -130,7 +135,7 @@ class ReservationController extends Controller {
         }
 
         if ($r['status'] === Reservation::EXPIRED) {
-            flash('error', "Le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé : la réservation a été annulée et la place libérée.");
+            flash('error', "Paiement échoué : le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé, la place a été libérée.");
             redirect('rooms');
         }
         if ($r['status'] !== Reservation::AWAITING_PAYMENT) {
@@ -196,7 +201,101 @@ class ReservationController extends Controller {
         $this->page = 'receipt';
         $this->title = 'Paiement vérifié | TUNIQUEST';
         $this->mode = 'front';
-        $this->render('receipt', ['r' => $r]);
+        $url = Ticket::url($this->reservationModel->ticketToken((int)$r['id']));
+        $this->render('receipt', ['r' => $r, 'ticketUrl' => $url, 'qr' => Ticket::svg($url)]);
+    }
+
+    /** Ouverte par le scan du QR code. Si un ADMIN est connecte sur le telephone, l'entree est enregistree. */
+    public function ticket(): void {
+        $this->reservationModel->markExpired();
+        $r = $this->reservationModel->findByTicket((string)($_GET['t'] ?? ''));
+        $isAdmin = (($this->currentUser()['role'] ?? '') === 'admin');
+
+        if (!$r || empty($r['paid_at']) || $r['status'] !== Reservation::CONFIRMED) {
+            [$state, $message] = ['invalid', 'Billet non valide'];
+        } elseif (strtotime($r['end_date']) < time()) {
+            [$state, $message] = ['invalid', 'Billet expiré'];
+        } elseif (!empty($r['checked_in_at'])) {
+            [$state, $message] = ['used', 'Billet déjà utilisé le ' . fmtDateTime($r['checked_in_at'])];
+        } elseif ($isAdmin && $this->reservationModel->checkIn((int)$r['id'])) {
+            [$state, $message] = ['entered', 'Entrée validée'];
+        } else {
+            [$state, $message] = ['ok', 'Billet valide'];
+        }
+
+        header('Cache-Control: no-store');
+        $this->page = 'ticket';
+        $this->title = 'Contrôle du billet | TUNIQUEST';
+        $this->mode = 'front';
+        $this->render('ticket_check', ['r' => $r, 'state' => $state, 'message' => $message]);
+    }
+
+    /** Front : recu en PDF (seulement le client qui a paye). */
+    public function receiptPdf(): void {
+        $userId = $this->requireAuth();
+        $r = $this->reservationModel->findForUser((int)($_GET['id'] ?? 0), $userId);
+        if (!$r || empty($r['paid_at'])) {
+            flash('error', "Reçu introuvable.");
+            redirect('my-reservations');
+        }
+        $pdf = new Pdf('Billet électronique');
+        $pdf->line($r['resource_name'], 18, true);
+        $pdf->line('Client : ' . ($this->currentUser()['full_name'] ?? ''), 11);
+        $pdf->table([150, 365], [
+            ['Référence', $r['payment_ref']],
+            ['Réservation', '#' . $r['id']],
+            ['Quantité', $r['quantity']],
+            ['Arrivée', fmtDateTime($r['start_date'])],
+            ['Départ', fmtDateTime($r['end_date'])],
+            ['Montant payé', number_format((float)$r['amount'], 3, '.', ' ') . ' TND'],
+            ['Payé le', fmtDateTime($r['paid_at'])],
+            ['Statut', $r['status']],
+        ]);
+        $pdf->qr(Ticket::matrix(Ticket::url($this->reservationModel->ticketToken((int)$r['id']))), 190);
+        $pdf->line("Scannez ce code à l'arrivée pour vérifier le billet.", 11, true);
+        $pdf->download('recu-' . (int)$r['id'] . '.pdf');
+    }
+
+    /** Front : mes reservations en PDF. */
+    public function minePdf(): void {
+        $userId = $this->requireAuth();
+        $this->reservationModel->markExpired();
+        $rows = array_map(fn(array $r): array => [
+            $r['id'], $r['resource_name'], fmtDateTime($r['start_date']), fmtDateTime($r['end_date']), $r['quantity'], $r['status'],
+        ], sortRows($this->reservationModel->getByUser($userId), self::SORT_MINE));
+        $pdf = new Pdf('Mes réservations');
+        $pdf->table([35, 160, 90, 90, 35, 105], $rows, ['#', 'Ressource', 'Début', 'Fin', 'Qté', 'Statut']);
+        $pdf->download('mes-reservations.pdf');
+    }
+
+    /** Back-office : liste des reservations en PDF (meme filtre et meme tri que l'ecran). */
+    public function indexPdf(): void {
+        $this->requireAdmin();
+        $this->reservationModel->markExpired();
+        $status = (string)($_GET['status'] ?? '');
+        $filter = in_array($status, [Reservation::AWAITING_PAYMENT, Reservation::PENDING, Reservation::CONFIRMED, Reservation::REJECTED, Reservation::CANCELLED, Reservation::EXPIRED], true) ? $status : null;
+        $rows = array_map(fn(array $r): array => [
+            $r['id'], $r['user_name'] . ' - ' . $r['user_email'], $r['resource_name'],
+            fmtDateTime($r['start_date']), fmtDateTime($r['end_date']), $r['quantity'], $r['status'],
+        ], sortRows($this->reservationModel->getAllWithDetails($filter), self::SORT_ADMIN));
+        $pdf = new Pdf('Réservations' . ($filter ? " - $filter" : ''), true);
+        $pdf->table([35, 210, 170, 95, 95, 35, 120], $rows, ['#', 'Utilisateur', 'Ressource', 'Début', 'Fin', 'Qté', 'Statut']);
+        $pdf->line(count($rows) . ' réservation(s)', 9);
+        $pdf->download('reservations.pdf');
+    }
+
+    /** Back-office : historique des paiements en PDF. */
+    public function paymentsPdf(): void {
+        $this->requireAdmin();
+        $rows = array_map(fn(array $p): array => [
+            $p['payment_ref'], fmtDateTime($p['paid_at']), $p['user_name'], $p['resource_name'], $p['quantity'],
+            number_format((float)$p['amount'], 3, '.', ' ') . ' TND', $p['status'],
+        ], sortRows($this->reservationModel->getPayments(), self::SORT_PAYMENTS));
+        $pdf = new Pdf('Paiements', true);
+        $pdf->table([110, 100, 140, 170, 35, 100, 105], $rows, ['Référence', 'Date', 'Client', 'Ressource', 'Qté', 'Montant', 'Statut']);
+        $summary = $this->reservationModel->paymentsSummary();
+        $pdf->line('Total encaissé (réservations confirmées) : ' . number_format($summary['total'], 3, '.', ' ') . ' TND', 11, true);
+        $pdf->download('paiements.pdf');
     }
 
     /** Etape 1 : la carte est controlee puis un code a 6 chiffres est envoye au client. */
@@ -207,10 +306,7 @@ class ReservationController extends Controller {
             return $error;
         }
         $digits = preg_replace('/\D/', '', $_POST['card_number']);
-        // Aucune banque n'est branchee : on refuse toute vraie carte pour ne jamais afficher un faux "paye".
-        if (!in_array($digits, ['4242424242424242', '4000000000000002'], true)) {
-            return "Carte non acceptée : cette application n'est pas reliée à une banque. N'utilisez pas votre vraie carte.";
-        }
+        // Paiement simule : aucune banque n'est branchee, tout numero fictif est accepte et rien n'est stocke.
         if ($digits === '4000000000000002') {   // carte de test "refusee"
             if ($this->reservationModel->addPayAttempt($id) >= Reservation::MAX_PAY_ATTEMPTS) {
                 $this->reservationModel->cancel($id, $userId, false);
@@ -218,29 +314,25 @@ class ReservationController extends Controller {
                 flash('error', "Trop de tentatives refusées : la réservation a été annulée.");
                 redirect('rooms');
             }
-            return "Paiement refusé par la banque. Utilisez une autre carte avant la fin du délai.";
+            return "Paiement échoué : carte refusée par la banque. Utilisez une autre carte avant la fin du délai.";
         }
-        // Le client choisit ou recevoir le code.
-        $channel = ($_POST['channel'] ?? '') === 'sms' ? 'sms' : 'email';
-        if ($channel === 'sms') {
-            $dest = Sms::normalize((string)($_POST['phone'] ?? ''));
-            if (!$dest) {
-                return "Numéro de téléphone tunisien invalide (8 chiffres).";
-            }
-        } else {
-            $dest = trim((string)($_POST['email'] ?? ''));
-            if (!validEmail($dest)) {
-                return "Adresse email invalide.";
-            }
+        // Le code part uniquement par email : il n'est jamais affiche dans le navigateur.
+        $dest = trim((string)($_POST['email'] ?? ''));
+        if (!validEmail($dest)) {
+            return "Adresse email invalide.";
         }
-        // limite : evite d'inonder un numero ou une adresse
+        $mail = require __DIR__ . '/../config/mail.php';
+        if (!in_array($mail['mode'], ['smtp', 'mail'], true)) {
+            return "L'envoi d'email n'est pas encore configuré (créez le fichier config/mail.local.php).";
+        }
+        // limite : evite d'inonder une adresse
         if (($_SESSION['pay_sent'][$id] ?? 0) >= 5 || array_sum($_SESSION['pay_sent'] ?? []) >= 10) {
             return "Trop de codes envoyés, réessayez plus tard.";
         }
         $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $amount = number_format((float)$r['amount'], 3, '.', ' ');
         $text = "Votre code de vérification est $code pour un paiement de $amount TND. Il expire dans 5 minutes.";
-        $sent = $channel === 'sms' ? Sms::send($dest, "TUNIQUEST : $text") : sendSecretMail($dest, 'TUNIQUEST : code de paiement', $text);
+        $sent = sendSecretMail($dest, 'TUNIQUEST : code de paiement', $text);
         if (!$sent) {
             return "Impossible d'envoyer le code, réessayez.";
         }
@@ -248,7 +340,7 @@ class ReservationController extends Controller {
         // on garde le code hache et le montant : jamais le numero de carte
         $_SESSION['pay_otp'] = [
             'id' => $id, 'hash' => password_hash($code, PASSWORD_DEFAULT), 'amount' => $r['amount'],
-            'channel' => $channel, 'dest' => $dest, 'expires' => time() + 300, 'tries' => 0,
+            'dest' => $dest, 'expires' => time() + 300, 'tries' => 0,
         ];
         redirect('payment&id=' . $id);
     }
@@ -257,26 +349,26 @@ class ReservationController extends Controller {
     private function confirmPaymentCode(array $r, int $userId): ?string {
         $id = (int)$r['id'];
         if (!$this->pendingCode($r)) {
-            return "Code expiré : saisissez à nouveau votre carte.";
+            return "Paiement échoué : le code a expiré. Saisissez à nouveau votre carte.";
         }
         if (!password_verify(trim((string)($_POST['code'] ?? '')), $_SESSION['pay_otp']['hash'])) {
             if (++$_SESSION['pay_otp']['tries'] >= 5) {
                 unset($_SESSION['pay_otp']);
-                return "Trop d'essais : saisissez à nouveau votre carte.";
+                return "Paiement échoué : 5 codes incorrects. Saisissez à nouveau votre carte.";
             }
-            return "Code incorrect.";
+            return "Code incorrect. Il vous reste " . (5 - $_SESSION['pay_otp']['tries']) . " essai(s).";
         }
-        ['channel' => $channel, 'dest' => $dest] = $_SESSION['pay_otp'];
+        $dest = $_SESSION['pay_otp']['dest'];
         unset($_SESSION['pay_otp']);
         $ref = 'TQ-' . strtoupper(bin2hex(random_bytes(4)));
         if (!$this->reservationModel->markPaid($id, $userId, $ref)) {
-            flash('error', "Le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé : la réservation a été libérée.");
+            flash('error', "Paiement échoué : le délai de " . Reservation::HOLD_MINUTES . " minutes est dépassé, la réservation a été libérée.");
             redirect('rooms');
         }
         $amount = number_format((float)$r['amount'], 3, '.', ' ');
         (new User())->addHistory($userId, 'PAYMENT', "Paiement de $amount TND accepté (réf $ref) pour la réservation #$id");
         $text = "Votre paiement de $amount TND est vérifié. Réservation #$id ({$r['resource_name']}). Référence : $ref.";
-        $channel === 'sms' ? Sms::send($dest, "TUNIQUEST : $text") : sendSecretMail($dest, "Paiement vérifié $ref", $text);
+        sendSecretMail($dest, "Paiement vérifié $ref", $text);
         flash('success', "Paiement vérifié (réf $ref). Votre réservation est confirmée.");
         redirect('receipt&id=' . $id);
     }
@@ -288,9 +380,6 @@ class ReservationController extends Controller {
     }
 
     private function maskDestination(string $dest): string {
-        if (!str_contains($dest, '@')) {
-            return '+216 ** *** ' . substr($dest, -3);
-        }
         [$name, $domain] = explode('@', $dest, 2);
         return mb_substr($name, 0, 2) . '***@' . $domain;
     }
@@ -359,8 +448,8 @@ class ReservationController extends Controller {
         if (mb_strlen($holder) < 3) {
             return "Nom du titulaire invalide.";
         }
-        if (!luhnValid($number)) {
-            return "Numéro de carte invalide.";
+        if (!preg_match('/^\d{12,19}$/', $number)) {
+            return "Le numéro de carte doit contenir entre 12 et 19 chiffres.";
         }
         if (!preg_match('#^(0[1-9]|1[0-2])\s*/\s*(\d{2})$#', $expiry, $mm)) {
             return "Date d'expiration invalide (format MM/AA).";
@@ -373,6 +462,42 @@ class ReservationController extends Controller {
             return "Code de sécurité (CVC) invalide.";
         }
         return null;
+    }
+
+    /** JSON : places libres jour par jour sur un mois (couleurs du calendrier). */
+    public function calendarDays(): void {
+        header('Content-Type: application/json; charset=utf-8');
+        $resource = $this->resourceModel->findById((int)($_GET['resource_id'] ?? 0));
+        $month = DateTimeImmutable::createFromFormat('!Y-m', (string)($_GET['month'] ?? ''));
+        if (!$resource || !$month) {
+            echo json_encode(['days' => [], 'total' => 0]);
+            return;
+        }
+        // En modification, la reservation de l'utilisateur ne doit pas se bloquer elle-meme.
+        $exclude = (int)($_GET['exclude'] ?? 0);
+        if ($exclude && (empty($_SESSION['user_id']) || !$this->reservationModel->findForUser($exclude, (int)$_SESSION['user_id']))) {
+            $exclude = 0;
+        }
+        $left = max(0, (int)$resource['total_qty'] - $this->reservationModel->reservedQty((int)$resource['id'], '', '', $exclude));
+        echo json_encode(['days' => (object)[], 'total' => $left]);
+    }
+
+    /** Back-office (ADMIN) : planning mensuel des reservations actives. */
+    public function planning(): void {
+        $this->requireAdmin();
+        $this->reservationModel->markExpired();
+        $month = DateTimeImmutable::createFromFormat('!Y-m', (string)($_GET['m'] ?? '')) ?: new DateTimeImmutable('first day of this month midnight');
+        $resourceId = (int)($_GET['resource'] ?? 0);
+
+        $this->page = 'planning';
+        $this->title = 'Planning | TUNIQUEST';
+        $this->mode = 'back';
+        $this->render('admin_planning', [
+            'month'      => $month,
+            'resourceId' => $resourceId,
+            'resources'  => $this->resourceModel->getAll(),
+            'byDay'      => $this->reservationModel->getByDay($month, $resourceId),
+        ]);
     }
 
     /** JSON : places disponibles pour une ressource sur un creneau (appel AJAX du modal "Reserver"). */
@@ -407,14 +532,11 @@ class ReservationController extends Controller {
 
         $available = max(0, (int)$resource['total_qty'] - $this->reservationModel->reservedQty($data['resource_id'], $data['start_date'], $data['end_date']));
         if ($available === 0) {
-            $message = "Aucune place disponible sur ce créneau.";
+            $message = "Bientôt disponible.";
         } elseif ($data['quantity'] > $available) {
-            $message = "Seulement $available place(s) disponible(s) sur ce créneau.";
+            $message = "Quantité non disponible : diminuez la quantité.";
         } else {
-            $message = "$available place(s) disponible(s) sur ce créneau.";
-        }
-        if ($data['quantity'] > $available) {
-            $message .= $this->suggestionText($resource, $data);
+            $message = "Disponible.";
         }
         echo json_encode(['ok' => $data['quantity'] <= $available, 'available' => $available, 'message' => $message]);
     }
@@ -442,7 +564,7 @@ class ReservationController extends Controller {
         $this->title = 'Gestion des réservations | TUNIQUEST';
         $this->mode = 'back';
         $this->render('reservations', [
-            'reservations' => $this->reservationModel->getAllWithDetails($filter),
+            'reservations' => sortRows($this->reservationModel->getAllWithDetails($filter), self::SORT_ADMIN),
             'counts'       => $this->reservationModel->countByStatus(null),
             'statuses'     => $statuses,
             'filter'       => $filter,
@@ -457,7 +579,7 @@ class ReservationController extends Controller {
         $this->title = 'Paiements | TUNIQUEST';
         $this->mode = 'back';
         $this->render('admin_payments', [
-            'payments' => $this->reservationModel->getPayments(),
+            'payments' => sortRows($this->reservationModel->getPayments(), self::SORT_PAYMENTS),
             'summary'  => $this->reservationModel->paymentsSummary(),
         ]);
     }
@@ -579,7 +701,7 @@ class ReservationController extends Controller {
             return ["Ressource indisponible.", null, null];
         }
         if ($data['quantity'] > (int)$resource['total_qty']) {
-            return ["Quantité demandée supérieure au stock total (" . (int)$resource['total_qty'] . ").", null, null];
+            return ["Quantité non disponible : diminuez la quantité.", null, null];
         }
 
         // Smart Check - collision : meme type de ressource, ressource differente, meme moment.
@@ -598,9 +720,9 @@ class ReservationController extends Controller {
 
         if (!$result['ok']) {
             $msg = $result['available'] > 0
-                ? "Il ne reste que " . $result['available'] . " place(s) disponible(s) sur ce créneau."
-                : "Aucune place disponible sur ce créneau.";
-            return [$msg . $this->suggestionText($resource, $data), null, null];
+                ? "Quantité non disponible : diminuez la quantité."
+                : "Bientôt disponible.";
+            return [$msg , null, null];
         }
         return [null, "Place bloquée pendant " . Reservation::HOLD_MINUTES . " minutes : finalisez le paiement pour confirmer votre demande.", $result['id']];
     }
@@ -643,6 +765,8 @@ class ReservationController extends Controller {
         $this->page = 'my-reservations';
         $this->title = 'Modifier ma réservation | TUNIQUEST';
         $this->mode = 'front';
+        // Maximum propose au client : ce qui reste + ce qu'il a deja.
+        $r['resource_total'] = max(0, (int)$r['resource_total'] - $this->reservationModel->reservedQty((int)$r['resource_id'], '', '', (int)$r['id']));
         $this->render('reservation_edit', ['r' => $r, 'error' => $error, 'old' => $old]);
     }
 
@@ -709,7 +833,7 @@ class ReservationController extends Controller {
             return "Ressource indisponible.";
         }
         if ($data['quantity'] > (int)$resource['total_qty']) {
-            return "Quantité demandée supérieure au stock total (" . (int)$resource['total_qty'] . ").";
+            return "Quantité non disponible : diminuez la quantité.";
         }
 
         $clash = $this->reservationModel->findUserCollision((int)$r['user_id'], (int)$r['resource_id'], $data['start_date'], $data['end_date'], (int)$r['id']);
@@ -720,9 +844,9 @@ class ReservationController extends Controller {
         $result = $this->reservationModel->updateSlot($r, $data);
         if (!$result['ok']) {
             $msg = $result['available'] > 0
-                ? "Il ne reste que " . $result['available'] . " place(s) disponible(s) sur ce créneau."
-                : "Aucune place disponible sur ce créneau.";
-            return $msg . $this->suggestionText($resource, $data);
+                ? "Quantité non disponible : diminuez la quantité."
+                : "Bientôt disponible.";
+            return $msg ;
         }
 
         $user = new User();
@@ -737,15 +861,5 @@ class ReservationController extends Controller {
         return "Collision détectée : vous avez déjà « " . $clash['name'] . " » (même type de ressource) du "
              . fmtDateTime($clash['start_date']) . " au " . fmtDateTime($clash['end_date'])
              . ". Une personne ne peut pas utiliser deux ressources du même type en même temps : choisissez un autre créneau.";
-    }
-
-    /** Phrase de suggestion du prochain creneau libre (ou vide). */
-    private function suggestionText(array $resource, array $data): string {
-        $slot = $this->reservationModel->suggestNextSlot(
-            (int)$resource['id'], (int)$resource['total_qty'], $data['start_date'], $data['end_date'], $data['quantity']
-        );
-        return $slot
-            ? " Prochain créneau disponible : " . fmtDateTime($slot[0]) . " → " . fmtDateTime($slot[1]) . "."
-            : " Aucun créneau libre dans les 7 prochains jours.";
     }
 }

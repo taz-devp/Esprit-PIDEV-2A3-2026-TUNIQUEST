@@ -111,8 +111,15 @@ class RestaurantController extends Controller {
         if (!validPhone($d['phone'])) {
             return ["Téléphone invalide (8 à 15 chiffres).", []];
         }
+        [$uploadError, $uploaded] = uploadedImage();
+        if ($uploadError) {
+            return [$uploadError, []];
+        }
+        if ($uploaded !== '') {
+            $d['image_url'] = $uploaded;
+        }
         foreach (['website', 'image_url'] as $k) {
-            if ($d[$k] !== '' && (!preg_match('#^https?://#i', $d[$k]) || !filter_var($d[$k], FILTER_VALIDATE_URL) || mb_strlen($d[$k]) > 255)) {
+            if ($d[$k] !== '' && !isUploadedPath($d[$k]) && (!preg_match('#^https?://#i', $d[$k]) || !filter_var($d[$k], FILTER_VALIDATE_URL) || mb_strlen($d[$k]) > 255)) {
                 return ["URL invalide (http:// ou https://, 255 caractères max).", []];
             }
         }

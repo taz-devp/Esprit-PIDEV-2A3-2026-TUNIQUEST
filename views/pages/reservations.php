@@ -34,17 +34,18 @@ $pendingCount = (int)($counts['En attente'] ?? 0);
                 <h3 class="card-title"><?= $filter ? e($filter) : 'Toutes les réservations' ?></h3>
                 <p class="card-subtitle"><?= count($reservations) ?> réservation(s)</p>
             </div>
+            <a class="btn btn-outline-neutral btn-sm" href="<?= e(pdfUrl('reservations-pdf')) ?>">Exporter en PDF</a>
         </div>
         <div class="table-wrap">
             <table class="table table-striped-odd">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Utilisateur</th>
-                        <th>Ressource</th>
-                        <th>Début → Fin</th>
-                        <th>Qté</th>
-                        <th>Statut</th>
+                        <th><?= sortLink('id', 'ID') ?></th>
+                        <th><?= sortLink('user', 'Utilisateur') ?></th>
+                        <th><?= sortLink('resource', 'Ressource') ?></th>
+                        <th><?= sortLink('start', 'Début → Fin') ?></th>
+                        <th><?= sortLink('qty', 'Qté') ?></th>
+                        <th><?= sortLink('status', 'Statut') ?></th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -62,7 +63,7 @@ $pendingCount = (int)($counts['En attente'] ?? 0);
                         <td><?= e($r['resource_name']) ?><br><span class="small text-muted"><?= e($r['resource_type']) ?></span></td>
                         <td><span class="small"><?= e(fmtDateTime($r['start_date'])) ?><br>→ <?= e(fmtDateTime($r['end_date'])) ?></span></td>
                         <td><?= (int)$r['quantity'] ?> / <?= (int)$r['resource_total'] ?></td>
-                        <td><span class="badge <?= statusBadgeClass($r['status']) ?>"><?= e($r['status']) ?></span>
+                        <td><span class="badge <?= statusBadgeClass($r['status']) ?>"><?= e($r['status']) ?></span><?php if (!empty($r['checked_in_at'])): ?> <span class="badge badge-info" title="<?= e(fmtDateTime($r['checked_in_at'])) ?>">Entré</span><?php endif; ?>
                             <?php if (!empty($r['admin_message'])): ?><br><span class="small text-muted"><?= e($r['admin_message']) ?></span><?php endif; ?>
                             <?php if (!empty($r['paid_at'])): ?><br><span class="small text-muted">Payé <?= number_format((float)$r['amount'], 2) ?> TND · <?= e($r['payment_ref'] ?? '') ?></span><?php endif; ?></td>
                         <td class="text-end">

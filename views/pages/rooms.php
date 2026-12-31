@@ -56,7 +56,7 @@ $resources = $resources ?? [];
             <?php foreach ($resources as $i => $res): ?>
                 <?php $isFree = ($res['status'] ?? '') === 'Disponible'; ?>
                 <div class="col-xl-4 col-md-6">
-                    <div class="single_offers">
+                    <div class="single_offers<?= $res['soon'] ? ' tq-soldout' : '' ?>">
                         <div class="about_thumb">
                             <img src="<?= e($res['image_url'] ?: asset('front/img/offers/' . (($i % 3) + 1) . '.png')) ?>" alt="<?= e($res['name']) ?>">
                         </div>
@@ -64,11 +64,12 @@ $resources = $resources ?? [];
                         <p class="tq-meta"><?= e($res['description']) ?></p>
                         <ul>
                             <li><?= e($res['type']) ?></li>
-                            <li><?= (int)$res['available_now'] ?>/<?= (int)$res['total_qty'] ?> disponible(s)</li>
-                            <li><?= number_format((float)($res['price'] ?? 0), 2) ?> TND / unité</li>
-                            <li><?= e($res['status']) ?></li>
+                            <li><?= money((float)($res['price'] ?? 0)) ?> / unité</li>
+                            <li><?= (int)$res['available_now'] <= 0 ? 'Épuisé' : e($res['status']) ?></li>
                         </ul>
-                        <?php if ($isFree): ?>
+                        <?php if ($res['soon']): ?>
+                            <a href="#" class="book_now disabled">available soon</a>
+                        <?php elseif ($isFree): ?>
                             <a href="#test-form" class="book_now popup-with-form" data-resource="<?= (int)$res['id'] ?>">réserver</a>
                         <?php else: ?>
                             <a href="#" class="book_now disabled">indisponible</a>

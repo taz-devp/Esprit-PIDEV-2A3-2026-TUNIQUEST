@@ -15,12 +15,19 @@
         minlen:   function (v, a) { return v.trim().length >= +a || "Minimum " + a + " caractères."; },
         maxlen:   function (v, a) { return v.length <= +a || "Maximum " + a + " caractères."; },
         email:    function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Adresse email invalide."; },
-        url:      function (v) { return /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v.trim()) || "L'URL doit commencer par http:// ou https://."; },
+        url:      function (v) { return /^(https?:\/\/[^\s]+\.[^\s]+|uploads\/[a-f0-9]{24}\.(jpg|png|webp))$/i.test(v.trim()) || "L'URL doit commencer par http:// ou https://."; },
         int:      function (v) { return /^-?\d+$/.test(v.trim()) || "Nombre entier requis."; },
         number:   function (v) { return (v.trim() !== "" && !isNaN(num(v))) || "Nombre valide requis."; },
         min:      function (v, a) { return num(v) >= +a || "Valeur minimale : " + a + "."; },
         max:      function (v, a) { return num(v) <= +a || "Valeur maximale : " + a + "."; },
         name:     function (v) { return /^[\p{L}][\p{L} .'-]{1,149}$/u.test(v.trim()) || "Nom invalide (lettres uniquement, 2 caractères minimum)."; },
+        image:    function (v, a, field) {   // photo choisie sur le PC
+            var file = field.files && field.files[0];
+            return !file || (/\.(jpe?g|png|webp)$/i.test(file.name) && file.size <= 2 * 1024 * 1024) || "Photo JPG, PNG ou WEBP de 2 Mo maximum.";
+        },
+        radio:    function (v, a, field, form) {
+            return form.querySelector('[name="' + field.name + '"]:checked') !== null || "Choisissez un type.";
+        },
         phone:    function (v) { return /^\+?[0-9 ]{8,15}$/.test(v.trim()) || "Téléphone invalide (8 à 15 chiffres)."; },
         digits:   function (v, a) {
             var p = a.split("-").map(Number), lo = p[0], hi = p[1] || p[0];
@@ -40,6 +47,17 @@
             if (m < 30) { return "Durée minimale : 30 minutes."; }
             if (m > 14 * 1440) { return "Durée maximale : 14 jours."; }
             return true;
+        },
+        cardnum:  function (v) {   // paiement simule : on controle seulement le format
+            return /^\d{12,19}$/.test(v.replace(/\s/g, "")) || "Entre 12 et 19 chiffres attendus.";
+        },
+        tnphone:  function (v) {
+            return /^(?:\+216|00216)?[2459]\d{7}$/.test(v.replace(/[\s.\-]/g, "")) || "Numéro tunisien invalide (8 chiffres : 2, 4, 5 ou 9 au début).";
+        },
+        promo:    function (v) { return /^[A-Za-z0-9_-]{3,30}$/.test(v.trim()) || "Code promo invalide (3 à 30 lettres ou chiffres)."; },
+        cardexp:  function (v, a, f, form) {   // champ "mois", compare avec le champ "annee"
+            var y = form.querySelector(a).value;
+            return y === "" || new Date(2000 + +y, +v, 1) > new Date() || "Carte expirée.";
         },
         card:     function (v) {
             var n = v.replace(/\D/g, ""), sum = 0, i, d;
@@ -77,7 +95,7 @@
     }
 
     function box(field) {
-        var anchor = field.parentElement.querySelector("[data-toggle-btn]") ? field.parentElement : field;
+        var anchor = field.type === "radio" ? field.closest(".tq-radios") : (field.parentElement.querySelector("[data-toggle-btn]") ? field.parentElement : field);
         var next = anchor.nextElementSibling;
         if (!next || !next.classList.contains("v-error")) {
             next = document.createElement("div");
@@ -120,6 +138,7 @@
         }, true);
 
         Array.prototype.forEach.call(fields(), function (f) {
+            if (f.type === "radio") { f.addEventListener("change", function () { show(f, check(f, form)); }); return; }
             f.addEventListener("blur", function () { show(f, check(f, form)); });
             f.addEventListener("input", function () {
                 if (f.classList.contains("v-invalid")) { show(f, check(f, form)); }

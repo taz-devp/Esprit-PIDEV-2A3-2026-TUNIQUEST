@@ -17,6 +17,7 @@ if ($isAdminUser) {
         ]],
         ['label' => 'Smart Reservation', 'items' => [
             ['page' => 'reservations', 'name' => 'Réservations', 'icon' => 'event-note'],
+            ['page' => 'planning',     'name' => 'Planning',     'icon' => 'view-quilt'],
             ['page' => 'resources',    'name' => 'Ressources',   'icon' => 'business'],
             ['page' => 'admin-hotels', 'name' => 'Hôtels',       'icon' => 'favorite'],
             ['page' => 'admin-restaurants', 'name' => 'Restaurants', 'icon' => 'briefcase-check'],

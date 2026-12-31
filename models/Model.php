@@ -26,7 +26,7 @@ abstract class Model
  
     private static function ensureSchema(PDO $pdo): void
     {
-        if (!empty($_SESSION['schema_v7'])) {
+        if (!empty($_SESSION['schema_v9'])) {
             return;
         }
         $has = function (string $table, string $column) use ($pdo): bool {
@@ -65,6 +65,9 @@ abstract class Model
         }
         if (!$has('reservations', 'pay_attempts')) {
             $pdo->exec("ALTER TABLE reservations ADD COLUMN pay_attempts INT NOT NULL DEFAULT 0");
+        }
+        if (!$has('reservations', 'ticket_token')) {
+            $pdo->exec("ALTER TABLE reservations ADD COLUMN ticket_token CHAR(32) NULL, ADD COLUMN checked_in_at DATETIME NULL");
         }
         if (!$has('users', 'reset_expires_at')) {
             $pdo->exec("ALTER TABLE users ADD COLUMN reset_expires_at DATETIME NULL");
@@ -108,6 +111,12 @@ abstract class Model
         if (!$has('reservations', 'promo_code')) {
             $pdo->exec("ALTER TABLE reservations ADD COLUMN promo_code VARCHAR(30) NULL, ADD COLUMN discount_percent INT NOT NULL DEFAULT 0");
         }
-        $_SESSION['schema_v7'] = true;
+        // Photos et prix differents des donnees de demo (ne touche plus une ligne une fois sa photo changee).
+        foreach (file(__DIR__ . '/../photos_prix.sql', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+            if (str_starts_with($line, 'UPDATE ')) {
+                $pdo->exec($line);
+            }
+        }
+        $_SESSION['schema_v9'] = true;
     }
 }
