@@ -1,0 +1,109 @@
+/* Styles propres à l'application, par-dessus le template Montana (front office) */
+.ev-section { padding: 70px 0 90px; background: #fff; }
+.ev-user { color: #fff; font-size: 14px; margin-right: 10px; }
+
+/* Cartes */
+.ev-card { background: #fff; padding: 28px; border: 1px solid #eee; box-shadow: 0 6px 24px rgba(0,0,0,.06); margin-bottom: 24px; }
+.ev-card h3 { font-size: 22px; margin: 10px 0 14px; }
+.ev-card p { margin-bottom: 8px; font-size: 15px; line-height: 24px; }
+.ev-date { color: #009DFF; font-size: 14px; font-weight: 600; }
+.muted { color: #919191; font-size: 14px; }
+
+/* Boutons */
+.ev-btn { display: inline-block; background: #009DFF; color: #fff !important; border: 1px solid #009DFF; padding: 12px 28px; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: .3s; }
+.ev-btn:hover { background: #fff; color: #009DFF !important; }
+.ev-btn.small { padding: 5px 14px; font-size: 12px; letter-spacing: .5px; }
+.ev-btn.danger { background: #f44a40; border-color: #f44a40; }
+.ev-btn.danger:hover { background: #fff; color: #f44a40 !important; }
+
+/* Recherche */
+.ev-search { display: flex; gap: 10px; margin-bottom: 36px; }
+.ev-search .form-control { height: 48px; border-radius: 0; }
+
+/* Formulaires */
+.ev-field { display: block; margin-bottom: 18px; font-weight: 600; }
+.ev-field .form-control { margin-top: 6px; height: 48px; border-radius: 0; }
+.error-msg { color: #f44a40; font-weight: 400; display: block; min-height: 16px; }
+input.invalid, textarea.invalid { border-color: #f44a40 !important; }
+
+/* Tableaux */
+.ev-table th { background: #f5f5f5; font-weight: 600; border-top: 0; white-space: nowrap; }
+.ev-table td { vertical-align: middle; }
+.ev-table form { display: inline; margin: 0; }
+.ev-table td input[type="radio"] { width: auto; }
+
+/* Pastilles de statut */
+.ev-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; }
+.ev-badge.confirmee { background: #d9f2e0; color: #1d6b34; }
+.ev-badge.en_attente, .ev-badge.wait { background: #fff1cc; color: #8a6100; }
+.ev-badge.muted { background: #eee; color: #777; }
+
+@media print {
+  .header-area, .bradcam_area, .footer, .no-print, #scrollUp { display: none !important; }
+  .ev-section { padding: 0; }
+}
+
+/* Recherche rapide */
+.ev-find { position: fixed; top: 18px; right: 16px; z-index: 10000; }
+.ev-find summary { list-style: none; width: 44px; height: 44px; border-radius: 50%; background: #009DFF; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ev-find summary::-webkit-details-marker { display: none; }
+.ev-find form { position: absolute; right: 0; top: 52px; width: 270px; background: #fff; padding: 18px; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
+.ev-find label { display: block; margin-bottom: 12px; font-weight: 600; }
+.main-header-area .book_room { padding-right: 56px; }
+@media (max-width: 991px) { .ev-find { right: 70px; top: 8px; } }
+
+/* Règles du mot de passe */
+.pw-rules { list-style: none; padding: 0; margin: 0 0 18px; font-size: 13px; color: #f44a40; }
+.pw-rules li::before { content: "✗ "; }
+.pw-rules li.ok { color: #1d6b34; }
+.pw-rules li.ok::before { content: "✓ "; }
+
+.ev-photo { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 6px; margin-bottom: 14px; }
+.ev-photo.large { height: 340px; }
+
+/* Cartes alignées : même hauteur d'image, bouton en bas */
+article.ev-card { display: flex; flex-direction: column; }
+article.ev-card .ev-photo { flex: 0 0 200px; height: 200px; }
+article.ev-card h3 { min-height: 54px; }
+article.ev-card .ev-btn { margin-top: auto; text-align: center; }
+
+/* Ma réservation */
+.rv { display: grid; grid-template-columns: minmax(0, 1fr) 300px; max-width: 980px; margin: 0 auto 34px; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 24px 60px -30px rgba(18, 58, 82, .55), 0 0 0 1px #e8ebee; }
+.rv-photo { display: flex; flex-direction: column; justify-content: flex-end; min-height: 230px; padding: 26px 30px; background: center / cover; position: relative; }
+.rv-photo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 26, 38, .15), rgba(8, 26, 38, .85)); }
+.rv-photo h3, .rv-photo p { position: relative; margin: 0; color: #fff; }
+.rv-photo h3 { font-size: 28px; line-height: 1.25; }
+.rv-when { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 40px; padding: 22px 30px; border-bottom: 1px solid #eceff2; }
+.rv-day { display: flex; align-items: center; gap: 12px; }
+.rv-day b { color: #c94a06; font-size: 46px; line-height: 1; }
+.rv-day span { max-width: 90px; color: #22262e; font-weight: 600; line-height: 1.25; }
+.rv-when small, .rv-when strong { display: block; }
+.rv-when small, .rv dt { color: #667080; font-size: 13px; font-weight: 400; }
+.rv-when strong { color: #22262e; font-size: 21px; line-height: 1.3; }
+.rv-when div > span { color: #667080; font-size: 13px; }
+.rv-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0; padding: 22px 30px 28px; }
+.rv dd { margin: 2px 0 0; color: #22262e; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.rv-stub { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 26px; border-left: 2px dashed #cbd2d9; background: #fbf8f5; text-align: center; }
+.rv-stub svg { width: 100%; max-width: 230px; height: auto; border-radius: 12px; }
+.rv-code { color: #22262e; font-family: monospace; font-size: 19px; }
+.rv-pay { max-width: 980px; margin: 0 auto 34px; }
+.rv-pay h3 { margin: 0 0 4px; font-size: 24px; }
+.rv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.rv-choices form { display: flex; margin: 0; }
+.rv-choice { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; column-gap: 16px; align-items: center; width: 100%; padding: 22px 24px; border: 2px solid #d9dfe4; border-radius: 18px; background: #fff; color: #22262e; font: inherit; text-align: left; cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.rv-choice:hover { border-color: #e06612; color: #22262e; box-shadow: 0 16px 30px -20px rgba(200, 80, 5, .8); transform: translateY(-2px); }
+.rv-choice:focus-visible { outline: 3px solid #009dff; outline-offset: 2px; }
+.rv-choice i { grid-row: span 2; width: 52px; height: 52px; border-radius: 14px; background: #e6f0f6; color: #123a52; font-size: 22px; line-height: 52px; text-align: center; }
+.rv-choice.is-card i { background: #ffeadb; color: #c94a06; }
+.rv-choice strong { font-size: 18px; }
+.rv-choice span { grid-column: 2; color: #5b6470; font-size: 14px; line-height: 1.45; }
+.rv-choice b { grid-column: 3; grid-row: 1 / span 2; white-space: nowrap; }
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 26px; }
+@media (max-width: 767px) {
+  .rv, .rv-choices { grid-template-columns: minmax(0, 1fr); }
+  .rv-stub { border-left: 0; border-top: 2px dashed #cbd2d9; }
+  .rv-photo, .rv-when, .rv-facts { padding-left: 20px; padding-right: 20px; }
+  .rv-choice { grid-template-columns: 52px minmax(0, 1fr); padding: 18px; }
+  .rv-choice b { grid-column: 2; grid-row: auto; margin-top: 6px; }
+}
+@media print { .rv { box-shadow: none; border: 1px solid #ccc; } }

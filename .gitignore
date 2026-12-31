@@ -1,0 +1,9 @@
+modules/events/config/mail.php
+config/*.local.php
+modules/events/storage/mails/*.html
+uploads/reviews/*
+!uploads/reviews/.gitignore
+!uploads/reviews/.htaccess
+
+# TUNIQUEST AI secret
+/chatbot/config.local.php

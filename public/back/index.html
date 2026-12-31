@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Overview – Rhombus</title>
+<meta name="description" content="Rhombus — a CRM admin dashboard template built with Hummingbird UI and Tailwind CSS." />
+<link rel="icon" type="image/svg+xml" href="./images/Logo.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <script defer src="./assets/main-I3D5gVzl.js"></script>
+<script defer src="./assets/index-BYcL0ILP.js"></script>
+        <link rel="stylesheet" href="./assets/main-DI2OT6Ta.css">
+  </head>
+  <body class="bg-subtle">
+    <div class="lg:grid lg:grid-cols-[var(--sidebar-width)_1fr]">
+      <aside
+  class="offcanvas-lg offcanvas-start w-(--sidebar-width) border-default bg-default lg:sticky lg:top-0 lg:h-dvh lg:border-e"
+  tabindex="-1"
+  id="sidebar"
+  aria-label="Main navigation"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex h-(--topbar-height) shrink-0 items-center gap-3 ps-6">
+      <button
+        type="button"
+        class="btn btn-icon size-auto p-0 text-muted lg:hidden"
+        data-bs-dismiss="offcanvas"
+        data-bs-target="#sidebar"
+        aria-label="Close navigation"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>      </button>
+      <a href="index.html" class="flex items-center gap-1.5 text-[1.3125rem] leading-none font-bold text-default no-underline">
+  <img src="images/Logo.svg" width="24" height="24" alt="" />
+  Rhombus
+</a>
+    </div>
+
+    <nav class="grow overflow-y-auto px-3 pt-3">
+      <div class="list-group gap-0">
+            <a
+              href="index.html"
+              class="list-group-item list-group-item-action flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3 active"
+              aria-current="page"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="text-primary" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+              <span class="grow">Overview</span>
+              
+              
+            </a>
+            <div class="list-group-item flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="text-muted" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>              <span class="grow">Authentication</span>
+            </div>
+              <a
+                href="signin.html"
+                class="list-group-item list-group-item-action flex h-11 items-center rounded-[10px] border-0 ps-[49px] text-muted"
+              >
+                Sign In
+              </a>
+              <a
+                href="signup.html"
+                class="list-group-item list-group-item-action flex h-11 items-center rounded-[10px] border-0 ps-[49px] text-muted"
+              >
+                Sign Up
+              </a>
+            <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>              <span class="grow">Companies</span>
+              
+              
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V8A2,2 0 0,1 4,6H8V4A2,2 0 0,1 10,2M14,6V4H10V6H14M10.5,17.5L17.09,10.91L15.68,9.5L10.5,14.67L8.41,12.59L7,14L10.5,17.5Z" /></svg>              <span class="grow">Deals</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+              
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>              <span class="grow">Contacts</span>
+              
+              
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>              <span class="grow">Reports</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+              
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M17 10H7v2h10v-2zm2-7h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zm-5-5H7v2h7v-2z"/></svg>              <span class="grow">Calendar</span>
+              
+              
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>              <span class="grow">Message</span>
+              
+              <span class="badge badge-secondary size-6 justify-center p-0 text-xs font-normal opacity-60">8</span>
+            </span>
+                      <span class="list-group-item disabled flex h-13 items-center gap-2.5 rounded-[10px] border-0 ps-[15px] pe-3" aria-disabled="true">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>              <span class="grow">Documents</span>
+              
+              
+            </span>
+                </div>
+    </nav>
+
+    <div class="px-6 pt-6 pb-5">
+      <p class="mb-2.5 text-base text-default">Rhombus UI Kit</p>
+      <p class="mb-0 leading-[1.75] text-muted">
+        Want to get more info<br />
+        about Rhombus?
+        <a href="#" class="link link-primary underline underline-offset-2">Contact us</a>
+      </p>
+    </div>
+  </div>
+</aside>
+      <div class="flex min-h-dvh min-w-0 flex-col">
+        <header class="sticky top-0 z-10 flex h-(--topbar-height) items-center gap-4 border-b border-default bg-default px-4 sm:px-6 lg:px-8">
+  <button
+    type="button"
+    class="btn btn-icon size-auto p-0 text-muted lg:hidden"
+    data-bs-toggle="offcanvas"
+    data-bs-target="#sidebar"
+    aria-controls="sidebar"
+    aria-label="Open navigation"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>  </button>
+  <h1 class="sr-only">Overview</h1>
+
+  <form class="hidden w-full max-w-75 md:block" role="search" action="#">
+    <div class="input-group-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" class="form-control-icon-start start-2 text-muted" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>      <input type="search" class="form-control h-8 py-0 ps-7.5" placeholder="Search..." aria-label="Search" />
+    </div>
+  </form>
+
+  <div class="ms-auto flex items-center gap-4 lg:-me-2">
+    <a href="#" class="text-muted hover:text-default" aria-label="Help"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg></a>
+
+    <div class="dropdown">
+      <button type="button" class="relative flex text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>        <span class="absolute end-0.5 top-0.5 size-1.5 rounded-full bg-secondary ring-2 ring-white"></span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end w-72">
+        <h6 class="dropdown-header">Notifications</h6>
+        <a class="dropdown-item" href="#">New deal won from Lee Barrett</a>
+        <a class="dropdown-item" href="#">3 tasks are due today</a>
+        <a class="dropdown-item" href="#">Campaign "Spring" was sent</a>
+      </div>
+    </div>
+
+    <div class="dropdown ms-2.5">
+      <button type="button" class="flex items-center gap-2 text-start" data-bs-toggle="dropdown" aria-expanded="false">
+        <img src="images/avatars/katie.webp" alt="" class="size-8 rounded-full object-cover" />
+        <span class="hidden leading-tight sm:block">
+          <span class="block text-sm text-default">Katie Pena</span>
+          <span class="block text-xs text-muted">Admin</span>
+        </span>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <a class="dropdown-item" href="#">Profile</a>
+        <a class="dropdown-item" href="#">Settings</a>
+        <hr class="dropdown-divider" />
+        <a class="dropdown-item" href="signin.html">Sign out</a>
+      </div>
+    </div>
+  </div>
+</header>
+        <main class="grow p-4 sm:p-6 lg:p-8">
+            <div class="mb-7 flex flex-wrap items-start justify-between gap-6">
+    <div>
+      <h2 class="mb-2.5 text-4xl leading-[1.2] font-bold text-default">Hi Katie Pena</h2>
+      <p class="mb-0 text-muted">Welcome back to Rhombus CRM dashboard</p>
+    </div>
+    <div class="flex flex-wrap gap-4 pt-1.5">
+      <button type="button" class="btn btn-outline-neutral"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="text-muted" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Download</button>
+      <button type="button" class="btn btn-primary">+ Add Dashlet</button>
+    </div>
+  </div>
+
+  <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="card">
+  <div class="card-body">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="mb-1.5 text-2xl leading-tight font-bold text-default">$22,880.50</p>
+        <p class="mb-0 whitespace-nowrap text-muted">Won from 18 Deals</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="shrink-0 text-primary" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M10,2H14A2,2 0 0,1 16,4V6H20A2,2 0 0,1 22,8V19A2,2 0 0,1 20,21H4A2,2 0 0,1 2,19V8A2,2 0 0,1 4,6H8V4A2,2 0 0,1 10,2M14,6V4H10V6H14M10.5,17.5L17.09,10.91L15.68,9.5L10.5,14.67L8.41,12.59L7,14L10.5,17.5Z" /></svg>    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <div class="progress grow" role="progressbar" aria-label="Won from 18 Deals" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-primary" style="width: 67%"></div>
+      </div>
+      <span class="text-xs text-muted">67%</span>
+    </div>
+  </div>
+</div>
+      <div class="card">
+  <div class="card-body">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="mb-1.5 text-2xl leading-tight font-bold text-default">$1,096.30</p>
+        <p class="mb-0 whitespace-nowrap text-muted">Daily average income</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="shrink-0 text-secondary" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14c1.1 0 2 .9 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <div class="progress grow" role="progressbar" aria-label="Daily average income" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-secondary" style="width: 18%"></div>
+      </div>
+      <span class="text-xs text-muted">18%</span>
+    </div>
+  </div>
+</div>
+      <div class="card">
+  <div class="card-body">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="mb-1.5 text-2xl leading-tight font-bold text-default">33.98%</p>
+        <p class="mb-0 whitespace-nowrap text-muted">Lead coversation</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="shrink-0 text-info" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <div class="progress grow" role="progressbar" aria-label="Lead coversation" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-info" style="width: 78%"></div>
+      </div>
+      <span class="text-xs text-muted">78%</span>
+    </div>
+  </div>
+</div>
+      <div class="card">
+  <div class="card-body">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <p class="mb-1.5 text-2xl leading-tight font-bold text-default">778</p>
+        <p class="mb-0 whitespace-nowrap text-muted">Campaign sent</p>
+      </div>
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" class="shrink-0 text-warning" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <div class="progress grow" role="progressbar" aria-label="Campaign sent" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar bg-warning" style="width: 80%"></div>
+      </div>
+      <span class="text-xs text-muted">80%</span>
+    </div>
+  </div>
+</div>
+  </div>
+
+  <div class="mt-3.5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="card-title mb-1.5">Email Sent Total</h3>
+            <p class="card-subtitle mb-0">March 2020</p>
+          </div>
+          <div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>  </button>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="#">View details</a>
+    <a class="dropdown-item" href="#">Export</a>
+    <a class="dropdown-item" href="#">Remove</a>
+  </div>
+</div>
+        </div>
+        <div id="emailChart" class="mx-auto mt-3 mb-5 size-54" role="img" aria-label="Emails: 860 sent, 730 opened, 234 spam"></div>
+        <ul class="mt-auto mb-0 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 ps-0">
+            <li class="flex items-center gap-2" data-email="send" data-value="860" data-percent="45" data-color="primary">
+              <span class="size-2 rounded-full bg-primary"></span>860 send
+            </li>
+            <li class="flex items-center gap-2" data-email="open" data-value="730" data-percent="45" data-color="secondary-light">
+              <span class="size-2 rounded-full bg-secondary-light"></span>730 open
+            </li>
+            <li class="flex items-center gap-2" data-email="spam" data-value="234" data-percent="10" data-color="info">
+              <span class="size-2 rounded-full bg-info"></span>234 spam
+            </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex items-start justify-between">
+          <h3 class="card-title mb-0">Income Amounts</h3>
+          <div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>  </button>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="#">View details</a>
+    <a class="dropdown-item" href="#">Export</a>
+    <a class="dropdown-item" href="#">Remove</a>
+  </div>
+</div>
+        </div>
+        <div class="mt-11 mb-6 flex min-h-46 grow items-end justify-between" role="img" aria-label="Income by month">
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 61%" title="January: $2,440"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 57%" title="February: $2,280"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 49%" title="March: $1,960"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 46%" title="April: $1,840"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 73%" title="May: $2,920"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 60%" title="June: $2,400"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 72%" title="July: $2,880"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 85%" title="August: $3,400"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 100%" title="September: $4,000"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 91%" title="October: $3,640"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 74%" title="November: $2,960"></span>
+            <span class="w-2 rounded-xs bg-primary transition-colors hover:bg-primary-dark" style="height: 70%" title="December: $2,800"></span>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+              <p class="mb-1 whitespace-nowrap text-default">Target</p>
+                <p class="mb-0 flex items-center text-info"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="-ms-1.5" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5z"/></svg>841</p>
+            </div>
+            <div>
+              <p class="mb-1 whitespace-nowrap text-default">Last week</p>
+                <p class="mb-0 flex items-center text-secondary"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="-ms-1.5" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5z"/></svg>234</p>
+            </div>
+            <div>
+              <p class="mb-1 whitespace-nowrap text-default">Last moonth</p>
+                <p class="mb-0 flex items-center text-info"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="-ms-1.5" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5z"/></svg>3278</p>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card md:col-span-2 xl:col-span-1">
+      <div class="card-body flex flex-col px-4 pb-4">
+        <div class="flex items-start justify-between px-4">
+          <h3 class="card-title mb-0">Revenue</h3>
+          <div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>  </button>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="#">View details</a>
+    <a class="dropdown-item" href="#">Export</a>
+    <a class="dropdown-item" href="#">Remove</a>
+  </div>
+</div>
+        </div>
+        <p class="mt-9 mb-2.5 px-4 text-[2.0625rem] leading-none font-bold text-default">$165,750.23</p>
+        <p class="mb-0 px-4 text-muted">Won from 262 Deals</p>
+        <div id="revenueChart" class="mt-4 min-h-50 grow" role="img" aria-label="Revenue trend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-3.5 grid gap-3 xl:grid-cols-3">
+    <div class="card xl:col-span-2">
+      <div class="card-body px-4 pb-4">
+        <div class="flex items-start justify-between px-4">
+          <div>
+            <h3 class="card-title mb-1.5">Top Performance</h3>
+            <p class="card-subtitle mb-0">Last 2 Weeks</p>
+          </div>
+          <div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>  </button>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="#">View details</a>
+    <a class="dropdown-item" href="#">Export</a>
+    <a class="dropdown-item" href="#">Remove</a>
+  </div>
+</div>
+        </div>
+        <div class="mt-4.5 overflow-x-auto">
+          <table class="table table-striped-odd mb-0 whitespace-nowrap">
+            <thead>
+              <tr>
+                <th scope="col" class="w-12">No</th>
+                <th scope="col">Ref</th>
+                <th scope="col">Leads</th>
+                <th scope="col">Deals</th>
+                <th scope="col">Tasks</th>
+                <th scope="col" class="text-end">Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+                <tr>
+                  <td>1.</td>
+                  <td>
+                    <div class="flex items-center gap-4">
+                      <img src="images/avatars/mathilda.webp" alt="" class="size-10 shrink-0 rounded-full object-cover" />
+                      <div class="leading-tight">
+                        <a href="#" class="block text-default no-underline hover:text-primary">Mathilda Bell</a>
+                        <span class="text-muted">$8,192.000</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>187</td>
+                  <td>154</td>
+                  <td>28 Tasks Done</td>
+                  <td class="text-end">
+                    <span class="inline-flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 18 18" class="-rotate-90 text-primary" aria-hidden="true">
+  <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" pathLength="100" stroke-dasharray="100 100" />
+</svg>
+100%</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2.</td>
+                  <td>
+                    <div class="flex items-center gap-4">
+                      <img src="images/avatars/marion.webp" alt="" class="size-10 shrink-0 rounded-full object-cover" />
+                      <div class="leading-tight">
+                        <a href="#" class="block text-default no-underline hover:text-primary">Marion Figueroa</a>
+                        <span class="text-muted">$6,100.000</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>235</td>
+                  <td>148</td>
+                  <td>21 Tasks Done</td>
+                  <td class="text-end">
+                    <span class="inline-flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 18 18" class="-rotate-90 text-primary" aria-hidden="true">
+  <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" pathLength="100" stroke-dasharray="90 100" />
+</svg>
+90%</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>3.</td>
+                  <td>
+                    <div class="flex items-center gap-4">
+                      <img src="images/avatars/lee.webp" alt="" class="size-10 shrink-0 rounded-full object-cover" />
+                      <div class="leading-tight">
+                        <a href="#" class="block text-default no-underline hover:text-primary">Lee Barrett</a>
+                        <span class="text-muted">$4,220.000</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>365</td>
+                  <td>126</td>
+                  <td>10 Tasks Done</td>
+                  <td class="text-end">
+                    <span class="inline-flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 18 18" class="-rotate-90 text-info" aria-hidden="true">
+  <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" pathLength="100" stroke-dasharray="75 100" />
+</svg>
+75%</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>4.</td>
+                  <td>
+                    <div class="flex items-center gap-4">
+                      <img src="images/avatars/joseph.webp" alt="" class="size-10 shrink-0 rounded-full object-cover" />
+                      <div class="leading-tight">
+                        <a href="#" class="block text-default no-underline hover:text-primary">Joseph Brooks</a>
+                        <span class="text-muted">$1,628.000</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>458</td>
+                  <td>110</td>
+                  <td>9 Tasks Done</td>
+                  <td class="text-end">
+                    <span class="inline-flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 18 18" class="-rotate-90 text-info" aria-hidden="true">
+  <circle cx="9" cy="9" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75" pathLength="100" stroke-dasharray="60 100" />
+</svg>
+60%</span>
+                  </td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body flex flex-col">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="card-title mb-1.5">Tasks</h3>
+            <p class="card-subtitle mb-0" data-task-count>4 of 8 remaining</p>
+          </div>
+          <div class="dropdown -me-2 -mt-1">
+  <button type="button" class="btn btn-icon size-8 min-w-0 rounded-full p-0 text-muted hover:text-default" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More options">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>  </button>
+  <div class="dropdown-menu dropdown-menu-end">
+    <a class="dropdown-item" href="#">View details</a>
+    <a class="dropdown-item" href="#">Export</a>
+    <a class="dropdown-item" href="#">Remove</a>
+  </div>
+</div>
+        </div>
+        <ul class="mt-6 mb-8 flex list-none flex-col ps-0" data-task-list data-total="8">
+            <li class="form-check -ms-2.5">
+              <label for="task-0" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-0"  />
+              </label>
+              <label for="task-0" class="form-check-label ms-1.5 text-default">Marketing dashboard app</label>
+            </li>
+            <li class="form-check -ms-2.5">
+              <label for="task-1" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-1"  />
+              </label>
+              <label for="task-1" class="form-check-label ms-1.5 text-default">Create new version 4.0</label>
+            </li>
+            <li class="form-check -ms-2.5">
+              <label for="task-2" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-2" checked />
+              </label>
+              <label for="task-2" class="form-check-label ms-1.5 text-default">User Testing</label>
+            </li>
+            <li class="form-check -ms-2.5">
+              <label for="task-3" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-3" checked />
+              </label>
+              <label for="task-3" class="form-check-label ms-1.5 text-default">Design system</label>
+            </li>
+            <li class="form-check -ms-2.5">
+              <label for="task-4" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-4"  />
+              </label>
+              <label for="task-4" class="form-check-label ms-1.5 text-default">Awesome task</label>
+            </li>
+            <li class="form-check -ms-2.5">
+              <label for="task-5" class="form-check-input-wrapper">
+                <input class="form-check-input form-check-info" type="checkbox" id="task-5" checked />
+              </label>
+              <label for="task-5" class="form-check-label ms-1.5 text-default">Marketing dahsboard concept</label>
+            </li>
+        </ul>
+        <form class="input-group mt-auto relative" data-task-form>
+          <input type="text" class="form-control form-control-bordered rounded-lg" placeholder="Add new todo" aria-label="New todo" required />
+          <button type="submit" class="btn btn-primary min-w-15! px-4 rounded-lg absolute right-0 top-0 z-999">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+        </main>
+        <footer class="mt-auto flex flex-col items-center justify-between gap-2 px-4 pb-6 text-muted sm:flex-row sm:px-6 lg:px-8">
+  <p class="mb-0">Designed by Designspace Team</p>
+  <p class="mb-0 flex items-center gap-1">
+    Made with <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-secondary" fill="currentColor" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="sr-only">love</span> by
+    <a href="https://themewagon.com" target="_blank" rel="noopener" class="link link-primary link-hover font-medium">ThemeWagon</a>
+  </p>
+</footer>
+      </div>
+    </div>
+  </body>
+</html>

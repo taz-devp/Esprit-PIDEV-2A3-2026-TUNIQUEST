@@ -1,0 +1,3 @@
+<FilesMatch "\.(php|sql)$">
+  Require all denied
+</FilesMatch>

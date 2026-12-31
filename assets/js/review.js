@@ -14,20 +14,20 @@
             var errors = [];
             var rating = parseInt(form.elements['rating'].value, 10);
             if (isNaN(rating) || rating < 1 || rating > 5) {
-                errors.push('Rating must be between 1 and 5.');
+                errors.push('La note doit être entre 1 et 5.');
             }
             var comment = form.elements['commentaire'].value.trim();
             if (comment.length < 10 || comment.length > 500) {
-                errors.push('Comment must be 10 to 500 characters.');
+                errors.push('Le commentaire doit contenir entre 10 et 500 caractères.');
             }
             // Photo facultative : 2 Mo max, JPG / PNG / WebP (le serveur recontrôle le vrai type du fichier)
             var photoInput = form.elements['photo'];
             if (photoInput && photoInput.files && photoInput.files.length > 0) {
                 var photo = photoInput.files[0];
                 if (['image/jpeg', 'image/png', 'image/webp'].indexOf(photo.type) === -1) {
-                    errors.push('The photo must be a JPG, PNG or WebP image.');
+                    errors.push('La photo doit être au format JPG, PNG ou WebP.');
                 } else if (photo.size > 2 * 1024 * 1024) {
-                    errors.push('The photo is too large (2 MB maximum).');
+                    errors.push('La photo est trop lourde (2 Mo maximum).');
                 }
             }
             return errors;
@@ -36,10 +36,10 @@
             var errors = [];
             var reason = form.elements['reason'].value.trim();
             if (reason.length < 10 || reason.length > 255) {
-                errors.push('Reason must be 10 to 255 characters.');
+                errors.push('Le motif doit contenir entre 10 et 255 caractères.');
             }
             if (form.elements['category'] && form.elements['category'].value === '') {
-                errors.push('Please choose a category.');
+                errors.push('Choisissez une catégorie.');
             }
             return errors;
         }

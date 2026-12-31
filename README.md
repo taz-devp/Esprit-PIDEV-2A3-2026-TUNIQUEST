@@ -1,77 +1,107 @@
-# Esprit-PIDEV-2A3-2026-TUNIQUEST
+# TuniQuest
 
 Developed at Esprit School of Engineering – Tunisia.
 PIDEV – 2nd Year Engineering Program, Academic Year 2026–2027.
 Tech: PHP (MVC), MySQL, JavaScript.
 
----
+Plateforme de tourisme de l'équipe YallaDev : hôtels et restaurants, événements, services, voyages, défis et récompenses, avis.
 
-## Module 4 – Review & Review_Report (Membre 4)
+## Installation (XAMPP)
+1. Copier le dossier `tuniquest7` dans `C:\xampp\htdocs`.
+2. Démarrer Apache et MySQL.
+3. Ouvrir http://localhost/tuniquest7/ : la base de démonstration `tuniquest_demo` se crée toute seule au premier lancement.
+4. Mot de passe MySQL différent : modifier seulement `core/config.php`.
 
-### Description
-Les utilisateurs notent et commentent une expérience (**Review**) et peuvent signaler
-un avis inapproprié (**Review_Report**). L'administrateur modère les avis et les signalements.
+## Base de démonstration et base normale
+- `TQ_DB_NAME` dans `core/config.php` choisit la base : `tuniquest_demo` (déjà remplie, personnes et prix fictifs) ou `tuniquest` (vos données, créée avec `database/tuniquest.sql`).
+- Remettre la démonstration à zéro, avec des dates recalculées à partir du jour même : importer `database/tuniquest_demo.sql` dans phpMyAdmin. La base `tuniquest` n'est pas touchée.
 
-### Fonctionnalités
-**Front Office (user)**
-- Écrire / modifier / supprimer **mon** avis (note 1–5 par étoiles, commentaire, photo optionnelle)
-- Voir les avis d'une expérience avec la moyenne en étoiles et la **répartition des notes** (barres 5★ → 1★, cliquables)
-- **Recherche, filtres (note, avec photo), tri (récent, ancien, mieux / moins bien noté) et pagination** des avis
-- Signaler un avis avec une **catégorie** (`My reports` : voir / modifier / supprimer mes signalements)
+## Langues
+- Bouton FR / EN dans l'en-tête du site et dans le menu du back office. Le choix est gardé dans le cookie `tq_lang`.
+- Les pages sont écrites en français ; `core/lang.php` traduit la page terminée avec `lang/en.json`, sans Internet. `public/js/lang.js` traduit les textes créés en JavaScript.
+- Un texte absent de `lang/en.json` reste en français : ajouter une ligne "texte français": "English text".
 
-**Back Office (admin)**
-- Liste des avis (JOIN reviews + users + expériences) avec recherche, filtres (statut, note) et pagination
-- Liste des signalements (JOIN reports + reviews + users) avec filtres (statut, catégorie, recherche), accepter / rejeter
-- **Modération automatique** : les avis contenant un mot interdit passent en « To check » (bouton *Mark as checked*)
-- **Statistiques** : avis par jour, répartition des notes, signalements par catégorie, avis les plus signalés, expériences les mieux notées
+## Chatbot
+Copier `chatbot/config.example.php` en `chatbot/config.local.php` et y mettre la clé Gemini. Ne jamais publier ce fichier.
 
-### Règles de gestion
-| # | Règle |
-|---|-------|
-| R1 | 1 avis par utilisateur et par expérience |
-| R2 | Note entre 1 et 5 |
-| R3 | Commentaire de 10 à 500 caractères |
-| R4 | On ne peut pas signaler son propre avis |
-| R5 | 1 signalement par utilisateur et par avis |
-| R6 | 3 signalements non rejetés ⇒ l'avis passe à « To check » |
-| R7 | Signalement accepté ⇒ l'avis est masqué |
-| R8 | Seul l'auteur modifie son avis |
-| R9 | Motif du signalement de 10 à 255 caractères |
-| R10 | Mon signalement n'est modifiable/supprimable que tant qu'il est « pending » |
-| R11 | Photo optionnelle JPG/PNG/WebP, 2 Mo max, type réel vérifié (`getimagesize`), nom aléatoire |
-| R12 | Un commentaire contenant un mot interdit (liste dans `config/content_filter.php`) est marqué « To check » automatiquement ; le contrôle est refait à chaque modification |
-| R13 | Chaque signalement a une catégorie obligatoire : spam, offensive, fake, off_topic, other (liste blanche côté serveur) |
+Si la base `tuniquest` existe déjà avec vos données, importer une fois les scripts qui manquent : `database/ajout_voyage.sql` (Voyages) et
+`database/ajout_challenges.sql` (Défis & Récompenses). `database/ajout_contenu.sql` est exécuté automatiquement par le site (une fois) et supprime les doublons
+des profils et itinéraires, puis ajoute de nouveaux contenus. Les colonnes et tables manquantes se créent toutes seules.
 
-### Architecture
-- **MVC / POO** : `models/` (ReviewModel, ReviewReportModel), `controllers/` (toute la logique + SQL), `views/` (affichage seulement)
-- **PDO** avec requêtes préparées (`config/database.php`)
-- **Sécurité (workshop)** : sessions sécurisées, rôles (`requireAuth`, `requireRole('admin')`), jeton CSRF, `htmlspecialchars`, en-têtes de sécurité + CSP (pas de script inline)
-- **Validation** : JavaScript (`assets/js/review.js`) **et** PHP (côté serveur)
-- **Filtres / tri / pagination** : paramètres de l'URL nettoyés par liste blanche, requêtes préparées, `LIKE` échappé, pas de script inline
-- **Templates** : Montana (Front Office, Colorlib, CC BY 3.0) et Rhombus (Back Office)
-
-### Installation (XAMPP)
-1. Copier le dossier dans `C:\xampp\htdocs\`
-2. phpMyAdmin → base `member7` → onglet SQL → exécuter les fichiers de `sql/` dans cet ordre :
-   `test_data.sql` (utilisateurs + expériences de test), `reviews.sql`,
-   `reviews_add_photo.sql` (seulement si la table existait déjà), puis `reviews_advanced.sql` (une seule fois)
-3. Ouvrir `http://localhost/<dossier>/index.php?action=login`
-
-### Comptes de test
+## Comptes de test
 | Rôle | Email | Mot de passe |
-|------|-------|--------------|
-| user | prestataire1@test.tn | `User@1234` |
-| user | touriste3@test.tn | `User@1234` |
-| admin | admin@test.tn | `Admin@1234` |
+|---|---|---|
+| Admin | admin@tuniquest.tn | Admin@1234 |
+| Organisateur | orga@tuniquest.tn | User@1234 |
+| Utilisateur | user@tuniquest.tn | User@1234 |
+| Utilisateur 2 | sami@tuniquest.tn | User@1234 |
 
-### Tests et intégration
-- Scénarios de test : [TEST.md](TEST.md)
-- Points d'intégration avec les autres modules : [INTEGRATION.md](INTEGRATION.md)
+## Règles de la plateforme
+| Catégorie | Réservation | Paiement |
+|---|---|---|
+| Hôtels | page de l'hôtel | oui (place bloquée 5 minutes) |
+| Événements | page de l'événement | oui si le billet a un prix (5 minutes ; 24 h après une promotion depuis la liste d'attente) |
+| Restaurants | page du restaurant | non, gratuit |
+| Services | page du service | non, gratuit (le prix affiché est indicatif) |
 
-### Gestion de projet
-- Branche : `module-review_report` – commits réguliers et Pull Request vers `main`
-- Suivi des tâches : GitHub Project Board (carte « Module Review & Review_Report »)
+Paiement de démonstration : carte `4242 4242 4242 4242`, date future, CVC quelconque. Le code à 6 chiffres part par e-mail :
+il faut `config/mail.local.php` (page Administration > Configuration e-mail).
 
-### Crédits
-Template Front Office : *Montana* by Colorlib (CC BY 3.0).
-Template Back Office : *Rhombus* by ThemeWagon (MIT).
+## Parties communes
+- `core/header.php` + `core/menu.php` : en-tête du site (menu à gauche, logo au milieu, connexion à droite).
+- `core/admin_sidebar.php` : menu du back office, le même dans tous les modules. Une case s'ouvre au clic et montre ses pages ; une page = une ligne dans `$tqMenu`.
+- Page Statistiques : `index.php?page=statistics` (`models/Statistics.php`, `views/pages/statistics.php`, `public/css/statistics.css`) : période 3/6/12 mois, export CSV, impression.
+- Itinéraires et profils : doublons retirés et nouveaux contenus ajoutés automatiquement une fois (`modules/travel/config/Database.php`).
+- `core/images.php` : `tq_img()` affiche la photo de l'admin, sinon une vraie photo de `public/images/photos/` choisie d'après le titre. Auteurs et licences : `core/photo_credits.php`, page `index.php?page=credits` (à garder, les licences le demandent).
+- `core/currency.php` : prix du site en TND, EUR ou USD (`config/currency.php`) ; le back office et le paiement restent en dinars.
+- Les tables des Défis sont créées automatiquement si elles manquent dans la base.
+
+## Règle du mot de passe
+8 caractères minimum, avec au moins une lettre, un chiffre et un symbole.
+Elle s'applique à l'inscription, au changement et à la réinitialisation ; les anciens mots de passe restent valables pour se connecter.
+Code : `passwordError()` dans `helpers.php` (serveur) et `PASSWORD_RULES` dans `views/assets/js/validation.js` (navigateur).
+
+Connexion : après 5 mots de passe faux, le compte est bloqué 15 minutes pour cette adresse IP (`User::loginWait()`).
+
+## Stock
+Les places libres se calculent sur les dates demandées (`Reservation::reservedQty()`) : une réservation terminée ne bloque plus rien.
+
+## Défis
+Participer → envoyer une preuve → l'admin valide (page Participations) → points → échange contre un code de récompense.
+Niveaux : `Participation::NIVEAUX`. Un défi avec des participants se désactive, il ne se supprime pas.
+
+## Rôles
+- **Organisateur** : seul à publier, modifier et supprimer des services (uniquement les siens).
+- **Utilisateur** : consulte, réserve et donne un avis.
+- **Administrateur** : valide les services signalés, gère les catégories, nomme les organisateurs (page Utilisateurs), et gère les défis et récompenses.
+
+## Structure
+| Module | Entrée | Code |
+|---|---|---|
+| Utilisateurs, réservations, hôtels, restaurants | index.php | controllers, models, views |
+| Services (ex-Marketplace) | marketplace.php, marketplace_admin.php | modules/marketplace |
+| Événements | events.php | modules/events |
+| Avis et signalements | reviews.php | modules/reviews |
+| Destinations et points d’intérêt | destinations.php | modules/travel |
+| Planification et préférences | planner.php | modules/travel |
+| Défis et récompenses | challenges.php | modules/challenges, public/js/challenges.js, public/css/challenges.css |
+| Commun | — | core (config, session, menu) |
+
+## Choix d'intégration
+- Une seule base et une seule table `users` ; un seul login (`index.php?page=login`).
+- La vue SQL `experiences` réunit services, événements, hôtels et restaurants, pour que le module Avis les note tous.
+  Identifiant = id d'origine x 10 + type (1 service, 2 événement, 3 hôtel, 4 restaurant).
+- Dans le code et la base, un service s'appelle toujours `annonce`.
+- Un billet d'événement annulé après paiement doit être remboursé manuellement.
+
+## Secrets
+`modules/events/config/mail.php` est une copie de l'exemple : ne jamais publier un vrai mot de passe SMTP.
+
+## Google et Facebook
+`models/SocialLogin.php` + `UserController::social()`. Clés dans `config/social.local.php` (modèle dans `config/social.php`).
+Sans clés, le bouton ouvre sur localhost une page qui donne les étapes et l'adresse de retour à copier.
+Un email déjà inscrit doit se connecter une fois avec son mot de passe avant d'être relié.
+
+## Réservation d'événement
+Page « Ma réservation » (`events.php?c=registration&a=ticket`) : QR code, PDF, puis choix « Payer en ligne » ou « Payer sur place ».
+Sur place : le bouton « Argent reçu » de la page des inscrits enregistre le paiement ; avant, la somme ne compte pas dans les revenus.

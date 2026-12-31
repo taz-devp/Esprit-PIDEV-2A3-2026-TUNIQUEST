@@ -1,0 +1,77 @@
+/* Module Challenges & Récompenses : seulement ce que les templates Montana / Rhombus n'ont pas */
+.cq-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.cq-tools input { flex: 1 1 240px; width: auto; }
+.cq-tools select { flex: 0 1 200px; width: auto; }
+.cq-desc { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cq-empty { padding: 24px 0 8px; margin: 0; }
+.cq-count { display: block; text-align: right; font-size: 12px; font-weight: 400; color: #898989; }
+.cq-budget { max-width: 320px; }
+[hidden] { display: none !important; }
+
+th[data-cq-sortby] { cursor: pointer; user-select: none; }
+th[data-cq-sortby]::after { content: ' \2195'; opacity: .4; }
+th[data-cq-dir="asc"]::after { content: ' \2191'; opacity: 1; }
+th[data-cq-dir="desc"]::after { content: ' \2193'; opacity: 1; }
+
+.cq-dialog { margin: auto; border: 0; border-radius: 12px; padding: 28px; width: min(420px, 90vw); box-shadow: 0 20px 60px rgba(0, 0, 0, .25); }
+.cq-dialog::backdrop { background: rgba(20, 20, 30, .5); }
+.cq-dialog p { margin: 0 0 22px; font-size: 16px; overflow-wrap: anywhere; }
+.cq-dialog div { display: flex; justify-content: flex-end; gap: 12px; }
+
+.cq-confetti { position: fixed; top: -20px; width: 9px; height: 14px; z-index: 100; pointer-events: none; animation: cq-fall 2.2s ease-in forwards; }
+@keyframes cq-fall { to { transform: translateY(105vh) rotate(540deg); opacity: .2; } }
+
+@media (max-width: 767px) { .ev-search { flex-wrap: wrap; } .ev-search .ev-select { max-width: none; } }
+
+/* Classes Rhombus absentes de la feuille compilée du projet (public/back/assets) */
+.bk-layout .btn-secondary, .cq-dialog .btn-secondary { --btn-bg: var(--color-secondary); --btn-color: var(--color-inverse); --btn-hover-bg: var(--color-secondary-dark); }
+.bk-layout .bg-muted { background-color: var(--background-color-muted); }
+.bk-layout .text-warning-darker { color: var(--color-warning-darker); }
+.bk-layout .rounded-full.inline-flex { padding: 2px 10px; }
+.bk-layout .mb-3\.5 { margin-bottom: 14px; }
+
+/* Liste déroulante à la même hauteur que la recherche */
+.ev-search select.ev-select { height: 48px !important; }
+
+/* Badge à la taille de son texte (les cartes du projet sont en colonne flex) */
+article.ev-card .ev-badge { align-self: flex-start; }
+
+/* Participation, niveau et classement */
+.cq-score { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 28px; align-items: center; margin-bottom: 28px; padding: 22px 28px; border-radius: 16px; background: linear-gradient(120deg, #0f4d6e, #1f7a6d); color: #fff; }
+.cq-score small { display: block; font-size: 13px; opacity: .9; }
+.cq-score strong { font-size: 24px; line-height: 1.2; }
+.cq-score-level { display: flex; gap: 14px; align-items: center; }
+.cq-score-level i { font-size: 34px; color: #ffd27a; }
+.cq-score-pts { text-align: right; }
+.cq-bar { height: 9px; margin-bottom: 6px; border-radius: 9px; background: rgba(125, 145, 160, .3); overflow: hidden; }
+.cq-bar span { display: block; height: 100%; max-width: 100%; border-radius: 9px; background: #e8a23a; }
+.cq-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 28px; padding: 0; list-style: none; }
+.cq-steps li { padding: 20px; border-radius: 14px; background: #f3f8f7; }
+.cq-steps i { display: block; margin-bottom: 8px; font-size: 24px; color: #1f7a6d; }
+.cq-steps strong, .cq-steps span { display: block; }
+.cq-steps span { font-size: 14px; color: #5a6470; }
+.cq-action { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: auto; padding-top: 14px; }
+.cq-action form { margin: 0; }
+.cq-state { font-size: 13px; font-weight: 600; color: #5a6470; }
+.cq-ranking { max-width: 620px; margin: 0 0 40px; padding: 0; list-style: none; }
+.cq-ranking li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #edf0f3; }
+.cq-ranking li.me { border-radius: 10px; background: #fff6e3; }
+.cq-rank { width: 30px; height: 30px; border-radius: 50%; background: #e8a23a; color: #2b1b00; font-weight: 700; line-height: 30px; text-align: center; }
+.ev-card.cq-mine { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 26px; }
+.cq-mine > img { width: 100%; height: 190px; border-radius: 12px; object-fit: cover; }
+.cq-mine blockquote { margin: 0 0 14px; padding: 10px 16px; border-radius: 10px; background: #f4f6f8; }
+.cq-refus { color: #b3261e; }
+.cq-coupon { display: flex; overflow: hidden; height: 100%; border: 2px dashed #e8a23a; border-radius: 14px; background: #fffaf0; }
+.cq-coupon img { width: 110px; object-fit: cover; }
+.cq-coupon div { padding: 16px; }
+.cq-coupon strong, .cq-coupon code, .cq-coupon small { display: block; }
+.cq-coupon code { margin: 4px 0; font-size: 18px; font-weight: 700; color: #0f4d6e; }
+.cq-thumb { display: inline-block; max-width: none; float: left; width: 58px; height: 40px; margin-right: 12px; border-radius: 8px; object-fit: cover; }
+.cq-review { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 22px; }
+.cq-review > img { width: 100%; height: 140px; border-radius: 10px; object-fit: cover; }
+.cq-decide { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.cq-decide form { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+@media (max-width: 767px) {
+  .cq-score, .cq-steps, .ev-card.cq-mine, .cq-review { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cq-score-pts { text-align: left; }
+}
