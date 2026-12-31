@@ -86,13 +86,16 @@ class Reservation extends Model {
     }
 
    
-    public function reservedQty(int $resourceId, string $start, string $end, int $excludeId = 0): int {
+    /**
+     * Quantite deja prise (toutes dates confondues) : une unite vendue ne revient pas toute seule,
+     * c'est l'admin qui augmente le stock. Une annulation, un refus ou un paiement expire la libere.
+     */
+    public function reservedQty(int $resourceId, string $start = '', string $end = '', int $excludeId = 0): int {
         $stmt = $this->db()->prepare(
             "SELECT COALESCE(SUM(quantity), 0) FROM reservations
-             WHERE resource_id = :rid AND id <> :ex AND " . self::activeSql() . "
-               AND start_date < :end AND end_date > :start"
+             WHERE resource_id = :rid AND id <> :ex AND " . self::activeSql()
         );
-        $stmt->execute(['rid' => $resourceId, 'start' => $start, 'end' => $end, 'ex' => $excludeId]);
+        $stmt->execute(['rid' => $resourceId, 'ex' => $excludeId]);
         return (int)$stmt->fetchColumn();
     }
 
@@ -182,6 +185,57 @@ class Reservation extends Model {
     }
 
    
+    /** Reservations actives du mois, rangees par jour : ['2027-03-05' => [ligne, ...]]. */
+    public function getByDay(DateTimeImmutable $month, int $resourceId = 0): array {
+        $first = $month->modify('first day of this month')->setTime(0, 0);
+        $next = $first->modify('+1 month');
+        $sql = "SELECT r.id, r.start_date, r.end_date, r.quantity, r.status, r.resource_id, res.name AS resource_name, u.full_name AS user_name
+                FROM reservations r
+                JOIN resources res ON r.resource_id = res.id
+                JOIN users u ON r.user_id = u.id
+                WHERE " . self::activeSql('r.') . " AND r.start_date < :next AND r.end_date > :first"
+             . ($resourceId > 0 ? " AND r.resource_id = :rid" : "")
+             . " ORDER BY r.start_date, r.id";
+        $stmt = $this->db()->prepare($sql);
+        $params = ['first' => $first->format('Y-m-d H:i:s'), 'next' => $next->format('Y-m-d H:i:s')];
+        if ($resourceId > 0) {
+            $params['rid'] = $resourceId;
+        }
+        $stmt->execute($params);
+
+        $days = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $day = max(new DateTimeImmutable(substr($row['start_date'], 0, 10)), $first);
+            $end = new DateTimeImmutable($row['end_date']);
+            for (; $day < $end && $day < $next; $day = $day->modify('+1 day')) {
+                $days[$day->format('Y-m-d')][] = $row;
+            }
+        }
+        return $days;
+    }
+
+    /** Pour chaque jour occupe : plus grande quantite reservee en meme temps. */
+    public function peakByDay(int $resourceId, DateTimeImmutable $month, int $excludeId = 0): array {
+        $peaks = [];
+        foreach ($this->getByDay($month, $resourceId) as $day => $rows) {
+            $events = [];
+            foreach ($rows as $r) {
+                if ((int)$r['id'] !== $excludeId) {
+                    $events[] = [max($r['start_date'], "$day 00:00:00"), (int)$r['quantity']];
+                    $events[] = [min($r['end_date'], "$day 23:59:59"), -(int)$r['quantity']];
+                }
+            }
+            sort($events);   // a heure egale, les departs (negatifs) passent avant les arrivees
+            $current = $peak = 0;
+            foreach ($events as [, $delta]) {
+                $current += $delta;
+                $peak = max($peak, $current);
+            }
+            $peaks[$day] = $peak;
+        }
+        return $peaks;
+    }
+
     public function findForUser(int $id, int $userId): ?array {
         $stmt = $this->db()->prepare(
             "SELECT r.*, res.name AS resource_name, res.type AS resource_type
@@ -206,6 +260,30 @@ class Reservation extends Model {
     }
 
    
+    /** Jeton secret du billet (cree au premier affichage) : impossible a deviner a partir du numero. */
+    public function ticketToken(int $id): string {
+        $stmt = $this->db()->prepare("UPDATE reservations SET ticket_token = :t WHERE id = :id AND ticket_token IS NULL");
+        $stmt->execute(['t' => bin2hex(random_bytes(16)), 'id' => $id]);
+        return (string)$this->findById($id)['ticket_token'];
+    }
+
+    public function findByTicket(string $token): ?array {
+        if (!preg_match('/^[a-f0-9]{32}$/', $token)) {
+            return null;
+        }
+        $stmt = $this->db()->prepare("SELECT id FROM reservations WHERE ticket_token = :t");
+        $stmt->execute(['t' => $token]);
+        $id = $stmt->fetchColumn();
+        return $id ? $this->findWithDetails((int)$id) : null;
+    }
+
+    /** Enregistre l'entree une seule fois. Faux si le billet a deja ete utilise. */
+    public function checkIn(int $id): bool {
+        $stmt = $this->db()->prepare("UPDATE reservations SET checked_in_at = :now WHERE id = :id AND checked_in_at IS NULL");
+        $stmt->execute(['now' => self::now(), 'id' => $id]);
+        return $stmt->rowCount() > 0;
+    }
+
     public function findByGatewayRef(string $ref): ?array {
         $stmt = $this->db()->prepare("SELECT * FROM reservations WHERE gateway_ref = :ref LIMIT 1");
         $stmt->execute(['ref' => $ref]);

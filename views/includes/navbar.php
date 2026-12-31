@@ -131,3 +131,4 @@ $isAdminFront = (($frontUser['role'] ?? 'user') === 'admin');
 <?php endif; ?>
 
 <?php require __DIR__ . '/flash.php'; ?>
+<?php require __DIR__ . '/currency.php'; ?>

@@ -24,13 +24,15 @@ class Mailer {
         }
         stream_set_timeout($socket, 10);
         // Envoie une commande puis verifie le code de reponse attendu.
-        $talk = static function (?string $command, string $expected) use ($socket): bool {
+        $reply = '';   // derniere reponse du serveur, pour comprendre un refus
+        $talk = static function (?string $command, string $expected) use ($socket, &$reply): bool {
             if ($command !== null) {
                 fwrite($socket, $command . "\r\n");
             }
             do {
                 $line = fgets($socket, 515);
             } while ($line !== false && isset($line[3]) && $line[3] === '-');
+            $reply = trim((string)$line);
             return $line !== false && str_starts_with($line, $expected);
         };
         $ok = $talk(null, '220')
@@ -45,7 +47,7 @@ class Mailer {
         fwrite($socket, "QUIT\r\n");
         fclose($socket);
         if (!$ok) {
-            error_log('SMTP : envoi refuse (verifiez user / password)');
+            error_log("SMTP : envoi refuse, reponse du serveur : $reply");
         }
         return $ok;
     }

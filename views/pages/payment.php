@@ -3,6 +3,9 @@
 $price = number_format((float)$r['amount'], 3, '.', ' ');
 $year = (int)date('Y');
 ?>
+<?php if (currency()['code'] !== 'TND'): ?>
+    <p class="text-center" style="margin:20px 0 0;">Montant débité : <strong><?= $price ?> TND</strong> (≈ <?= money((float)$r['amount']) ?>)</p>
+<?php endif; ?>
 <style>
     .tq-pay { max-width:660px; margin:0 auto; background:#fff; border:1px solid #e2e2e2; padding:30px; color:#000; }
     .tq-pay h3 { font-weight:700; line-height:1.4; }
@@ -30,13 +33,13 @@ $year = (int)date('Y');
             <?php endif; ?>
 
             <?php if (!empty($otpDest)): ?>
-                <div class="alert alert-info">Un code à 6 chiffres a été envoyé à <strong><?= e($otpDest) ?></strong>.</div>
-                <form method="post" autocomplete="off">
+                <div class="alert alert-info">Un code à 6 chiffres a été envoyé par email à <strong><?= e($otpDest) ?></strong>. Vérifiez aussi le dossier spam.</div>
+                <form method="post" autocomplete="off" data-validate novalidate>
                     <?= csrf_field() ?>
                     <input type="hidden" name="reservation_id" value="<?= (int)$r['id'] ?>">
                     <input type="hidden" name="action" value="confirm_code">
                     <div class="form-group">
-                        <input class="form-control text-center" type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Code de vérification" autocomplete="one-time-code" required autofocus>
+                        <input class="form-control text-center" type="text" name="code" inputmode="numeric" maxlength="6" placeholder="Code de vérification" autocomplete="one-time-code" data-rules="required|digits:6" autofocus>
                     </div>
                     <button type="submit" id="payBtn" class="tq-pay-btn">Confirmer le paiement de <?= $price ?> TND</button>
                 </form>
@@ -44,18 +47,18 @@ $year = (int)date('Y');
                     <?= csrf_field() ?>
                     <input type="hidden" name="reservation_id" value="<?= (int)$r['id'] ?>">
                     <input type="hidden" name="action" value="change_card">
-                    <button type="submit" class="btn btn-link p-0">Changer de carte ou de moyen de réception / renvoyer un code</button>
+                    <button type="submit" class="btn btn-link p-0">Changer de carte ou d'email / renvoyer un code</button>
                 </form>
             <?php else: ?>
 
             <?php if (!empty($r['promo_code'])): ?>
                 <div class="alert alert-success">Code <strong><?= e($r['promo_code']) ?></strong> appliqué : -<?= (int)$r['discount_percent'] ?> %</div>
             <?php elseif (empty($r['gateway_ref'])): ?>
-                <form method="post" class="form-row mb-3">
+                <form method="post" class="form-row mb-3" data-validate novalidate>
                     <?= csrf_field() ?>
                     <input type="hidden" name="reservation_id" value="<?= (int)$r['id'] ?>">
                     <input type="hidden" name="action" value="apply_promo">
-                    <div class="col-8"><input class="form-control" type="text" name="promo" maxlength="30" placeholder="Code promo" required></div>
+                    <div class="col-8"><input class="form-control" type="text" name="promo" maxlength="30" placeholder="Code promo" data-rules="required|promo"></div>
                     <div class="col-4"><button type="submit" class="btn btn-outline-primary btn-block" style="height:46px;">Appliquer</button></div>
                 </form>
             <?php endif; ?>
@@ -68,15 +71,15 @@ $year = (int)date('Y');
                     <button type="submit" id="payBtn" class="tq-pay-btn">Paiement <?= $price ?> TND</button>
                 </form>
             <?php else: ?>
-                <form method="post" id="payForm" autocomplete="off" data-validate>
+                <form method="post" id="payForm" autocomplete="off" data-validate novalidate>
                     <?= csrf_field() ?>
                     <input type="hidden" name="reservation_id" value="<?= (int)$r['id'] ?>">
                     <div class="form-group">
-                        <input class="form-control" type="text" name="card_number" inputmode="numeric" maxlength="23" placeholder="Numéro de la carte" data-rules="required|card" required>
+                        <input class="form-control" type="text" name="card_number" inputmode="numeric" maxlength="23" placeholder="Numéro de carte fictif (simulation)" data-rules="required|cardnum">
                     </div>
                     <div class="form-row">
                         <div class="form-group col-4">
-                            <select class="form-control" name="card_month" data-rules="required" required>
+                            <select class="form-control" name="card_month" data-rules="required|cardexp:[name=card_year]">
                                 <option value="">Mois</option>
                                 <?php for ($m = 1; $m <= 12; $m++): ?>
                                     <option value="<?= sprintf('%02d', $m) ?>"><?= sprintf('%02d', $m) ?></option>
@@ -84,7 +87,7 @@ $year = (int)date('Y');
                             </select>
                         </div>
                         <div class="form-group col-4">
-                            <select class="form-control" name="card_year" data-rules="required" required>
+                            <select class="form-control" name="card_year" data-rules="required">
                                 <option value="">Année</option>
                                 <?php for ($y = $year; $y <= $year + 10; $y++): ?>
                                     <option value="<?= substr((string)$y, 2) ?>"><?= $y ?></option>
@@ -92,19 +95,15 @@ $year = (int)date('Y');
                             </select>
                         </div>
                         <div class="form-group col-4">
-                            <input class="form-control" type="password" name="card_cvc" maxlength="4" inputmode="numeric" placeholder="Code de sûreté" data-rules="required|digits:3-4" required>
+                            <input class="form-control" type="password" name="card_cvc" maxlength="4" inputmode="numeric" placeholder="Code de sûreté" data-rules="required|digits:3-4">
                         </div>
                     </div>
                     <div class="form-group">
-                        <input class="form-control" type="text" name="card_holder" placeholder="Le nom du détenteur" value="<?= e($_POST['card_holder'] ?? '') ?>" data-rules="required|name" required>
+                        <input class="form-control" type="text" name="card_holder" placeholder="Le nom du détenteur" value="<?= e($_POST['card_holder'] ?? '') ?>" data-rules="required|name">
                     </div>
-                    <?php $channel = ($_POST['channel'] ?? '') === 'sms' ? 'sms' : 'email'; ?>
                     <div class="form-group">
-                        <label class="d-block">Recevoir le code de vérification par :</label>
-                        <label class="mr-4"><input type="radio" name="channel" value="email" <?= $channel === 'email' ? 'checked' : '' ?>> Email</label>
-                        <label><input type="radio" name="channel" value="sms" <?= $channel === 'sms' ? 'checked' : '' ?>> SMS</label>
-                        <input class="form-control" id="otp-email" type="email" name="email" placeholder="Votre adresse email" value="<?= e($_POST['email'] ?? $userEmail) ?>">
-                        <input class="form-control" id="otp-phone" type="tel" name="phone" placeholder="Votre numéro (ex : 22 123 456)" maxlength="20" value="<?= e($_POST['phone'] ?? '') ?>">
+                        <label class="d-block">Le code de vérification sera envoyé à cet email :</label>
+                        <input class="form-control" type="text" name="email" data-rules="required|email" placeholder="Votre adresse email" value="<?= e($_POST['email'] ?? $userEmail) ?>">
                     </div>
                     <button type="submit" id="payBtn" class="tq-pay-btn">Paiement <?= $price ?> TND</button>
                 </form>
@@ -141,20 +140,12 @@ $year = (int)date('Y');
         render();
     }, 1000);
 
-    // un seul champ visible selon le choix Email / SMS
-    var radios = document.querySelectorAll('[name=channel]');
-    function toggle() {
-        var sms = document.querySelector('[name=channel]:checked').value === 'sms';
-        [['otp-email', !sms], ['otp-phone', sms]].forEach(function (f) {
-            var input = document.getElementById(f[0]);
-            input.hidden = input.disabled = !f[1];
-            input.required = f[1];
-        });
-    }
-    if (radios.length) {
-        radios.forEach(function (x) { x.addEventListener('change', toggle); });
-        toggle();
-    }
+    // Mois / annee sont affiches par nice-select : on revalide apres un choix
+    document.addEventListener('click', function (e) {
+        var option = e.target.closest('.nice-select .option');
+        if (!option) { return; }
+        setTimeout(function () { option.closest('.form-group').querySelector('select').dispatchEvent(new Event('blur')); }, 0);
+    });
 
     var card = document.querySelector('[name=card_number]');
     if (card) {

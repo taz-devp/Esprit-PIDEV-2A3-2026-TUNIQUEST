@@ -87,13 +87,30 @@ class ResourceController extends Controller {
         redirect('resources');
     }
 
+    /** Fiche dont le nom (le plus long) figure dans $name ; sinon le lien deja enregistre. */
+    private function linkedId(array $places, string $name, int $current): int {
+        $best = 0;
+        $length = 0;
+        foreach ($places as $p) {
+            if (mb_strlen($p['name']) > $length && mb_stripos($name, $p['name']) !== false) {
+                $best = (int)$p['id'];
+                $length = mb_strlen($p['name']);
+            }
+        }
+        return $best ?: $current;
+    }
+
     /** Retourne [message d'erreur|null, donnees nettoyees]. */
     private function validate(array $in): array {
         $name  = trim($in['name'] ?? '');
         $type  = trim($in['type'] ?? '');
         $desc  = trim($in['description'] ?? '');
         $qty   = (int)($in['total_qty'] ?? 0);
-        $img   = trim($in['image_url'] ?? '');
+        [$uploadError, $uploaded] = uploadedImage();
+        if ($uploadError) {
+            return [$uploadError, []];
+        }
+        $img   = $uploaded !== '' ? $uploaded : trim($in['image_url'] ?? '');
         $price = (float)str_replace(',', '.', trim((string)($in['price'] ?? '0')));
         $status = $in['status'] ?? 'Disponible';
 
@@ -121,21 +138,20 @@ class ResourceController extends Controller {
         if (!in_array($status, ['Disponible', 'Indisponible'], true)) {
             return ["Statut invalide.", []];
         }
-        if ($img !== '' && (!preg_match('#^https?://#i', $img) || filter_var($img, FILTER_VALIDATE_URL) === false || mb_strlen($img) > 255)) {
+        if ($img !== '' && !isUploadedPath($img) && (!preg_match('#^https?://#i', $img) || filter_var($img, FILTER_VALIDATE_URL) === false || mb_strlen($img) > 255)) {
             return ["URL de l'image invalide (http:// ou https://, 255 caractères max).", []];
         }
 
-        $hotelId = (int)($in['hotel_id'] ?? 0);
-        if ($hotelId > 0 && !(new Hotel())->findById($hotelId)) {
-            return ["Hôtel introuvable.", []];
+        $old = (new Resource())->findById((int)($in['resource_id'] ?? 0));
+        if (!isset(Resource::TYPES[$type]) && $type !== ($old['type'] ?? null)) {
+            return ["Choisissez un type dans la liste.", []];
         }
 
-        $restaurantId = (int)($in['restaurant_id'] ?? 0);
-        if ($restaurantId > 0 && !(new Restaurant())->findById($restaurantId)) {
-            return ["Restaurant introuvable.", []];
-        }
-        if ($restaurantId > 0 && $hotelId > 0) {
-            return ["Choisissez un hôtel OU un restaurant, pas les deux.", []];
+        // Chambre / table : l'hotel ou le restaurant est retrouve grace a son nom ecrit dans « Nom ».
+        $hotelId = $type === 'Hébergement / Hôtel' ? $this->linkedId((new Hotel())->getAll(), $name, (int)($old['hotel_id'] ?? 0)) : 0;
+        $restaurantId = $type === 'Restaurant / Table' ? $this->linkedId((new Restaurant())->getAll(), $name, (int)($old['restaurant_id'] ?? 0)) : 0;
+        if (($type === 'Hébergement / Hôtel' && !$hotelId) || ($type === 'Restaurant / Table' && !$restaurantId)) {
+            return ["Écrivez dans « Nom » le nom exact de l'hôtel ou du restaurant (ajoutez-le d'abord), ex : Chambre double - Dar Said.", []];
         }
 
         return [null, [

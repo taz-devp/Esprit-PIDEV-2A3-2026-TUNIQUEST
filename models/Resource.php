@@ -1,5 +1,18 @@
 <?php
 class Resource extends Model {
+    /** Types proposes dans le back-office : valeur enregistree => libelle. */
+    public const TYPES = [
+        'Guide Touristique'     => 'Guide touristique',
+        'Activité / Culture'    => 'Activité culture',
+        'Activité / Mer'        => 'Activité mer',
+        'Véhicule / Transport'  => 'Transport',
+        'Équipement Camping'    => 'Camping',
+        'Équipement Outdoor'    => 'Randonnée',
+        'Hébergement / Espace'  => 'Espace détente',
+        'Hébergement / Hôtel'   => "Chambre d'hôtel",
+        'Restaurant / Table'    => 'Table restaurant',
+    ];
+
     public function getAll(): array {
         
         $stmt = $this->db()->prepare(
@@ -7,13 +20,12 @@ class Resource extends Model {
                     GREATEST(0, r.total_qty - COALESCE((
                         SELECT SUM(q.quantity) FROM reservations q
                         WHERE q.resource_id = r.id AND " . Reservation::activeSql('q.') . "
-                          AND q.start_date <= :now AND q.end_date > :now2
                     ), 0)) AS available_now
              FROM resources r ORDER BY r.id DESC"
         );
-        $now = date('Y-m-d H:i:s');
-        $stmt->execute(['now' => $now, 'now2' => $now]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt->execute();
+        // soon : carte grisee "Available soon" (stock epuise OU mise "Indisponible" par l'admin)
+        return array_map(static fn(array $r): array => $r + ['soon' => (int)$r['available_now'] <= 0 || $r['status'] !== 'Disponible'], $stmt->fetchAll(PDO::FETCH_ASSOC));
     }
 
     public function findById(int $id): ?array {

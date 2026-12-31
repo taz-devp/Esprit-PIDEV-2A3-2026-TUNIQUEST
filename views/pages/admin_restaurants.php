@@ -51,7 +51,7 @@ $v = fn(string $k) => e((string)($editing[$k] ?? ''));
     <div class="card">
         <div class="card-body">
             <h3 class="card-title sm mb-4"><?= $isEdit ? "Modifier le restaurant #" . (int)$editing['id'] : 'Ajouter un restaurant' ?></h3>
-            <form method="post" data-validate>
+            <form method="post" enctype="multipart/form-data" data-validate>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="<?= $isEdit ? 'update_restaurant' : 'create_restaurant' ?>">
                 <?php if ($isEdit): ?><input type="hidden" name="restaurant_id" value="<?= (int)$editing['id'] ?>"><?php endif; ?>
@@ -70,6 +70,10 @@ $v = fn(string $k) => e((string)($editing[$k] ?? ''));
                         <input id="h_<?= $field ?>" class="form-control" type="text" name="<?= $field ?>" data-rules="<?= $rules ?>" value="<?= $v($field) ?>">
                     </div>
                 <?php endforeach; ?>
+                <div class="form-group">
+                    <label class="form-label" for="img_file">Ou choisir une photo sur le PC (JPG, PNG, WEBP, 2 Mo max)</label>
+                    <input id="img_file" class="form-control" type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp" data-rules="image">
+                </div>
                 <div class="form-group">
                     <label class="form-label" for="h_desc">Description</label>
                     <textarea id="h_desc" class="form-control" name="description" rows="3" data-rules="required|minlen:10|maxlen:2000"><?= $v('description') ?></textarea>

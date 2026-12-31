@@ -64,14 +64,12 @@ $resources = $resources ?? [];
             <div class="col-xl-5 col-lg-5">
                 <div class="about_info">
                     <div class="section_title mb-20px">
-                        <span>About Us</span>
-                        <h3>A Luxuries Hotel <br>
-                            with Nature</h3>
+                        <span>À propos</span>
+                        <h3>La Tunisie, <br>
+                                à portée de clic</h3>
                     </div>
-                    <p>Suscipit libero pretium nullam potenti. Interdum, blandit phasellus consectetuer dolor ornare
-                        dapibus enim ut tincidunt rhoncus tellus sollicitudin pede nam maecenas, dolor sem. Neque
-                        sollicitudin enim. Dapibus lorem feugiat facilisi faucibus et. Rhoncus.</p>
-                    <a href="#" class="line-button">Learn More</a>
+                    <p>TUNIQUEST réunit au même endroit les hôtels, les restaurants, les guides, les véhicules et les équipements. Choisissez un créneau, réservez en quelques minutes et suivez vos réservations en ligne.</p>
+                    <a href="index.php?page=rooms" class="line-button">Voir les ressources</a>
                 </div>
             </div>
             <div class="col-xl-7 col-lg-7">
@@ -104,18 +102,19 @@ $resources = $resources ?? [];
             <?php foreach (array_slice($resources, 0, 3) as $i => $res): ?>
                 <?php $isFree = ($res['status'] ?? '') === 'Disponible'; ?>
                 <div class="col-xl-4 col-md-4">
-                    <div class="single_offers">
+                    <div class="single_offers<?= $res['soon'] ? ' tq-soldout' : '' ?>">
                         <div class="about_thumb">
                             <img src="<?= e($res['image_url'] ?: asset('front/img/offers/' . (($i % 3) + 1) . '.png')) ?>" alt="<?= e($res['name']) ?>">
                         </div>
                         <h3><?= e($res['name']) ?></h3>
                         <ul>
                             <li><?= e($res['type']) ?></li>
-                            <li><?= (int)$res['available_now'] ?>/<?= (int)$res['total_qty'] ?> disponible(s)</li>
-                            <li><?= number_format((float)($res['price'] ?? 0), 2) ?> TND / unité</li>
-                            <li><?= e($res['status']) ?></li>
+                            <li><?= money((float)($res['price'] ?? 0)) ?> / unité</li>
+                            <li><?= (int)$res['available_now'] <= 0 ? 'Épuisé' : e($res['status']) ?></li>
                         </ul>
-                        <?php if ($isFree): ?>
+                        <?php if ($res['soon']): ?>
+                            <a href="#" class="book_now disabled">available soon</a>
+                        <?php elseif ($isFree): ?>
                             <a href="#test-form" class="book_now popup-with-form" data-resource="<?= (int)$res['id'] ?>">réserver</a>
                         <?php else: ?>
                             <a href="#" class="book_now disabled">indisponible</a>
@@ -161,14 +160,12 @@ $resources = $resources ?? [];
             <div class="col-xl-5 col-lg-5">
                 <div class="about_info">
                     <div class="section_title mb-20px">
-                        <span>Delicious Food</span>
-                        <h3>We Serve Fresh and <br>
-                            Delicious Food</h3>
+                        <span>Gastronomie</span>
+                        <h3>Réservez votre <br>
+                            table</h3>
                     </div>
-                    <p>Suscipit libero pretium nullam potenti. Interdum, blandit phasellus consectetuer dolor ornare
-                        dapibus enim ut tincidunt rhoncus tellus sollicitudin pede nam maecenas, dolor sem. Neque
-                        sollicitudin enim. Dapibus lorem feugiat facilisi faucibus et. Rhoncus.</p>
-                    <a href="#" class="line-button">Learn More</a>
+                    <p>Découvrez les restaurants partenaires du Grand Tunis et réservez votre table pour le créneau de votre choix.</p>
+                    <a href="index.php?page=restaurants" class="line-button">Voir les restaurants</a>
                 </div>
             </div>
         </div>
@@ -190,7 +187,7 @@ $resources = $resources ?? [];
     </div>
     <div class="rooms_here">
         <?php foreach (array_slice($resources, 0, 4) as $i => $res): ?>
-            <div class="single_rooms">
+            <div class="single_rooms<?= $res['soon'] ? ' tq-soldout' : '' ?>">
                 <div class="room_thumb">
                     <img src="<?= e($res['image_url'] ?: asset('front/img/rooms/' . (($i % 4) + 1) . '.png')) ?>" alt="<?= e($res['name']) ?>">
                     <div class="room_heading d-flex justify-content-between align-items-center">

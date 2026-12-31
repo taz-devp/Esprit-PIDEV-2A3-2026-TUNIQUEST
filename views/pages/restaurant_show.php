@@ -16,14 +16,16 @@
         <div class="row">
             <?php foreach ($rooms as $res): ?>
                 <div class="col-xl-4 col-md-6 mb-5">
-                    <div class="single_offers">
+                    <div class="single_offers<?= $res['soon'] ? ' tq-soldout' : '' ?>">
+                        <?php if ($res['soon']): ?><div class="tq-soon">Available soon</div><?php endif; ?>
                         <h3><?= e($res['name']) ?></h3>
                         <p class="tq-meta"><?= e($res['description']) ?></p>
                         <ul>
-                            <li><?= (int)$res['available_now'] ?>/<?= (int)$res['total_qty'] ?> disponible(s)</li>
-                            <li><?= number_format((float)$res['price'], 2) ?> TND (acompte) / table</li>
+                            <li><?= money((float)$res['price']) ?> (acompte) / table</li>
                         </ul>
-                        <?php if ($res['status'] === 'Disponible'): ?>
+                        <?php if ($res['soon']): ?>
+                            <a href="#" class="book_now disabled">available soon</a>
+                        <?php elseif ($res['status'] === 'Disponible'): ?>
                             <a href="#test-form" class="book_now popup-with-form" data-resource="<?= (int)$res['id'] ?>">réserver</a>
                         <?php else: ?>
                             <a href="#" class="book_now disabled">indisponible</a>

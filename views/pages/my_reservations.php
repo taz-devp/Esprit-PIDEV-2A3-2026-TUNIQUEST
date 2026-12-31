@@ -22,16 +22,17 @@ $reservations = $reservations ?? [];
                 <a class="boxed-btn3" href="index.php?page=rooms" style="display:inline-block;margin-top:15px;">Voir les ressources</a>
             </div>
         <?php else: ?>
+            <p class="text-right"><a class="btn btn-sm btn-outline-primary" href="<?= e(pdfUrl('my-reservations-pdf')) ?>">Exporter en PDF</a></p>
             <div class="table-responsive">
                 <table class="table table-bordered">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>Ressource</th>
-                            <th>Début</th>
+                            <th><?= sortLink('id', '#') ?></th>
+                            <th><?= sortLink('resource', 'Ressource') ?></th>
+                            <th><?= sortLink('start', 'Début') ?></th>
                             <th>Fin</th>
-                            <th>Qté</th>
-                            <th>Statut</th>
+                            <th><?= sortLink('qty', 'Qté') ?></th>
+                            <th><?= sortLink('status', 'Statut') ?></th>
                             <th></th>
                         </tr>
                     </thead>

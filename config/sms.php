@@ -6,7 +6,10 @@
  *   <?php return ['mode' => 'twilio', 'sid' => 'AC...', 'token' => '...', 'from' => '+1...'];
  */
 $config = [
-    'mode'  => 'log',   // 'log' (terminal) ou 'twilio' (vrai envoi)
+    'mode'  => 'log',   // 'log' (terminal), 'simule' (code affiche sur la page), 'smsgate' (telephone Android) ou 'twilio'
+    'url'      => 'https://api.sms-gate.app/3rdparty/v1/messages',
+    'user'     => '',
+    'password' => '',
     'sid'   => '',
     'token' => '',
     'from'  => '',

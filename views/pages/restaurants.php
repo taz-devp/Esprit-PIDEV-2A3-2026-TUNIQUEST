@@ -35,7 +35,7 @@
                         <ul>
                             <li><?= (int)$h['rooms'] ?> type(s) de table</li>
                             <?php if ($h['price_from'] !== null): ?>
-                                <li>à partir de <?= number_format((float)$h['price_from'], 2) ?> TND</li>
+                                <li>à partir de <?= money((float)$h['price_from']) ?></li>
                             <?php endif; ?>
                         </ul>
                         <a href="index.php?page=restaurant&amp;id=<?= (int)$h['id'] ?>" class="book_now">voir le restaurant</a>

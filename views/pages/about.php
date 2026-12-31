@@ -11,12 +11,12 @@
             <div class="col-xl-5 col-lg-5">
                 <div class="about_info">
                     <div class="section_title mb-20px">
-                        <span>About Us</span>
-                        <h3>A Luxuries Hotel <br>
-                                with Nature</h3>
+                        <span>À propos</span>
+                        <h3>La Tunisie, <br>
+                                à portée de clic</h3>
                     </div>
-                    <p>Suscipit libero pretium nullam potenti. Interdum, blandit phasellus consectetuer dolor ornare dapibus enim ut tincidunt rhoncus tellus sollicitudin pede nam maecenas, dolor sem. Neque sollicitudin enim. Dapibus lorem feugiat facilisi faucibus et. Rhoncus.</p>
-                    <a href="#" class="line-button">Learn More</a>
+                    <p>TUNIQUEST réunit au même endroit les hôtels, les restaurants, les guides, les véhicules et les équipements. Choisissez un créneau, réservez en quelques minutes et suivez vos réservations en ligne.</p>
+                    <a href="index.php?page=rooms" class="line-button">Voir les ressources</a>
                 </div>
             </div>
             <div class="col-xl-7 col-lg-7">
@@ -51,18 +51,16 @@
         <div class="row">
             <div class="col-xl-6 col-md-6">
                 <div class="single_about_info">
-                    <h3>We Serve Fresh and <br>
-                        Delicious Food</h3>
-                        <p>Suscipit libero pretium nullam potenti. Interdum, blandit <br> phasellus consectetuer dolor ornare dapibus enim ut tincidunt <br> rhoncus tellus sollicitudin pede nam maecenas, dolor sem. <br> Neque sollicitudin enim. Dapibus lorem feugiat facilisi <br> faucibus et. Rhoncus.
-                        </p>
+                    <h3>Des réservations <br>
+                        simples</h3>
+                        <p>Vérifiez les places disponibles en direct, choisissez vos dates et votre quantité. La place est bloquée pendant 5 minutes, le temps de finaliser le paiement.</p>
                 </div>
             </div>
             <div class="col-xl-6 col-md-6">
                 <div class="single_about_info">
-                    <h3>We Serve Fresh and <br>
-                        Delicious Food</h3>
-                        <p>Suscipit libero pretium nullam potenti. Interdum, blandit <br> phasellus consectetuer dolor ornare dapibus enim ut tincidunt <br> rhoncus tellus sollicitudin pede nam maecenas, dolor sem. <br> Neque sollicitudin enim. Dapibus lorem feugiat facilisi <br> faucibus et. Rhoncus.
-                        </p>
+                    <h3>Un suivi <br>
+                        clair</h3>
+                        <p>Retrouvez vos réservations, modifiez-les ou annulez-les quand c'est possible, et téléchargez vos reçus en PDF depuis votre espace.</p>
                 </div>
             </div>
         </div>

@@ -43,7 +43,7 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
                             <td><?= e($res['type']) ?></td>
                             <td><?= number_format((float)($res['price'] ?? 0), 2) ?> TND</td>
                             <td><?= (int)$res['total_qty'] ?></td>
-                            <td><?= (int)$res['available_now'] ?></td>
+                            <td><?= (int)$res['available_now'] ?><?php if ((int)$res['available_now'] <= 0): ?> <span class="badge badge-danger">Épuisé</span><?php endif; ?></td>
                             <td><span class="badge <?= $res['status'] === 'Disponible' ? 'badge-primary' : 'badge-secondary' ?>"><?= e($res['status']) ?></span></td>
                             <td class="text-end">
                                 <a class="btn btn-outline-neutral btn-sm" href="index.php?page=resources&amp;edit=<?= (int)$res['id'] ?>">Modifier</a>
@@ -66,7 +66,7 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
     <div class="card">
         <div class="card-body">
             <h3 class="card-title sm mb-4"><?= $isEdit ? 'Modifier la ressource #' . (int)$editing['id'] : 'Ajouter une ressource' ?></h3>
-            <form method="post" data-validate>
+            <form method="post" enctype="multipart/form-data" data-validate>
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="<?= $isEdit ? 'update_resource' : 'create_resource' ?>">
                 <?php if ($isEdit): ?><input type="hidden" name="resource_id" value="<?= (int)$editing['id'] ?>"><?php endif; ?>
@@ -76,26 +76,15 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
                     <input id="res_name" class="form-control" type="text" name="name" maxlength="150" data-rules="required|minlen:2|maxlen:150" value="<?= $v('name') ?>" required>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="res_hotel">Hôtel (pour une chambre)</label>
-                    <select id="res_hotel" class="form-control" name="hotel_id">
-                        <option value="0">Aucun</option>
-                        <?php foreach ($hotels as $h): ?>
-                            <option value="<?= (int)$h['id'] ?>" <?= (int)($editing['hotel_id'] ?? 0) === (int)$h['id'] ? 'selected' : '' ?>><?= e($h['name']) ?></option>
+                    <span class="form-label">Type</span>
+                    <div class="tq-radios" role="radiogroup" aria-label="Type">
+                        <?php $current = (string)($editing['type'] ?? '');
+                        $types = Resource::TYPES + ($current !== '' && !isset(Resource::TYPES[$current]) ? [$current => $current] : []);
+                        foreach ($types as $value => $label): ?>
+                            <label><input type="radio" name="type" value="<?= e($value) ?>" data-rules="radio" <?= $current === $value ? 'checked' : '' ?>> <span><?= e($label) ?></span></label>
                         <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="res_resto">Restaurant (pour une table)</label>
-                    <select id="res_resto" class="form-control" name="restaurant_id">
-                        <option value="0">Aucun</option>
-                        <?php foreach ($restaurants as $t): ?>
-                            <option value="<?= (int)$t['id'] ?>" <?= (int)($editing['restaurant_id'] ?? 0) === (int)$t['id'] ? 'selected' : '' ?>><?= e($t['name']) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label" for="res_type">Type</label>
-                    <input id="res_type" class="form-control" type="text" name="type" maxlength="100" data-rules="required|minlen:2|maxlen:100" value="<?= $v('type') ?>" placeholder="Guide, Véhicule, Équipement..." required>
+                    </div>
+                    <small class="text-muted">Chambre ou table : écrivez le nom de l'hôtel ou du restaurant dans « Nom » (ex : Chambre double - Dar Said).</small>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -105,6 +94,7 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
                     <div class="form-group">
                         <label class="form-label" for="res_price">Prix / unité (TND)</label>
                         <input id="res_price" class="form-control" type="number" name="price" min="0" step="0.01" data-rules="required|number|min:0|max:100000" value="<?= $v('price', '50') ?>" required>
+                        <small class="text-muted" id="price_fx" data-rates="<?= e(json_encode(require __DIR__ . '/../../config/currency.php')) ?>"></small>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="res_status">Statut</label>
@@ -117,7 +107,11 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="res_img">URL de l'image (optionnel)</label>
-                    <input id="res_img" class="form-control" type="url" name="image_url" data-rules="url|maxlen:255" value="<?= $v('image_url') ?>" placeholder="https://...">
+                    <input id="res_img" class="form-control" type="text" name="image_url" data-rules="url|maxlen:255" value="<?= $v('image_url') ?>" placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="img_file">Ou choisir une photo sur le PC (JPG, PNG, WEBP, 2 Mo max)</label>
+                    <input id="img_file" class="form-control" type="file" name="image_file" accept=".jpg,.jpeg,.png,.webp" data-rules="image">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="res_desc">Description</label>
@@ -132,3 +126,16 @@ $v = fn(string $k, $d = '') => e((string)($editing[$k] ?? $d));
         </div>
     </div>
 </div>
+<script>
+// Equivalent du prix en euro et en dollar pendant la saisie.
+(function () {
+    var input = document.getElementById('res_price'), out = document.getElementById('price_fx');
+    var rates = JSON.parse(out.dataset.rates);
+    function show() {
+        var v = Number(input.value.replace(',', '.'));
+        out.textContent = input.value !== '' && v >= 0 ? '≈ ' + (v / rates.EUR.rate).toFixed(2) + ' €  |  ' + (v / rates.USD.rate).toFixed(2) + ' $' : '';
+    }
+    input.addEventListener('input', show);
+    show();
+})();
+</script>

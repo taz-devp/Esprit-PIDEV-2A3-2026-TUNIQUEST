@@ -37,11 +37,12 @@ $fmt = fn(float $v): string => number_format($v, 2, ',', ' ') . ' TND';
                 <h3 class="card-title">Historique des paiements</h3>
                 <p class="card-subtitle"><?= count($payments) ?> paiement(s)<?php if ($summary['cancelled'] > 0): ?> · <?= e($fmt($summary['cancelled'])) ?> sur des réservations annulées/refusées (non comptés)<?php endif; ?></p>
             </div>
+            <a class="btn btn-outline-neutral btn-sm" href="<?= e(pdfUrl('payments-pdf')) ?>">Exporter en PDF</a>
         </div>
         <div class="table-wrap">
             <table class="table table-striped-odd">
                 <thead>
-                    <tr><th>Référence</th><th>Date</th><th>Client</th><th>Ressource</th><th>Qté</th><th>Montant</th><th>Statut</th></tr>
+                    <tr><th>Référence</th><th><?= sortLink('date', 'Date') ?></th><th><?= sortLink('client', 'Client') ?></th><th><?= sortLink('resource', 'Ressource') ?></th><th><?= sortLink('qty', 'Qté') ?></th><th><?= sortLink('amount', 'Montant') ?></th><th><?= sortLink('status', 'Statut') ?></th></tr>
                 </thead>
                 <tbody>
                 <?php if (empty($payments)): ?>
